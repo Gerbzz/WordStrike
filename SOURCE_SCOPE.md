@@ -10,12 +10,14 @@
 
 This is a source package, not a redistributable binary release. Review transitive dependencies and notices before binary distribution.
 
-## Native foundation added after the original package
+## Root WordCraft v0.22.0 foundation
 
-`native/wordstrike` now stages a fuller WordStrike source foundation from
-`storytold/wordcraft` commit `04f6f53b8a4d8140c7bb62f949b0a6099a473da1`.
-Its original license/notice/attribution files are retained there. The approved
-WordStrike crane PNG replaces donor app artwork. `apps/wordstrike`, the earlier
-vendor subset, fixtures, and their history remain intact. See
-[`native/wordstrike/ADAPTATION.md`](native/wordstrike/ADAPTATION.md) for the
-exact copied scope, adaptation, legacy import, and unverified build status.
+The repository root workspace is now based on `storytold/wordcraft` commit
+`18b29644beb1ee88259e7230d983c4156ef72e71` (v0.22.0, upgraded from
+`04f6f53b8a4d8140c7bb62f949b0a6099a473da1` / v0.6.1, +7,333 commits).
+The obsolete `vendor/designcraft-page/` subset and `apps/wordstrike` GUI are retired;
+the pure `.wstrike` archive reader is retained at `legacy/wordstrike/`.
+Upstream `.github/`, `AGENTS.md`, `CLAUDE.md`, `.mcp.json`, `docs/brand/`,
+`assets/app-icon/`, and `packaging/` are excluded, auto-update checks are disabled,
+default author is `WordStrike User`, and app data lives under `%APPDATA%\WordStrike`.
+See [`ADAPTATION.md`](ADAPTATION.md) for full details and verification status.
