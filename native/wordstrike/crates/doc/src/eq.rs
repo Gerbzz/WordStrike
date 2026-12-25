@@ -4,7 +4,7 @@
 //! diamond as one: ` eq \o\ac(○,字)`.
 //!
 //! Which of the two enclosure styles a field has is kept in the document model as a trailing
-//! `\* enlarge` (WordStrike's own; nothing is written for the default "shrink text" style). In a
+//! `\* enlarge` (WordCraft's own; nothing is written for the default "shrink text" style). In a
 //! `.docx` the style is Word's: the font sizes of the field code's runs (the text smaller than the
 //! symbol, or the symbol larger than the text), so the marker never reaches a file.
 
@@ -117,7 +117,7 @@ fn arg_text(s: &str) -> String {
                 }
                 // A switch: its letters, then an optional (signed) number.
                 Some(_) => {
-                    while it.next_if(|n| n.is_ascii_alphabetic()).is_some() {}
+                    while it.next_if(char::is_ascii_alphabetic).is_some() {}
                     while it.next_if(|n| *n == ' ').is_some() {}
                     while it.next_if(|n| n.is_ascii_digit() || *n == '-' || *n == '.').is_some() {}
                 }
