@@ -210,8 +210,8 @@ try {
         publicFixture = 'fixtures/wordstrike/with-image.docx'
         fixtureSha256 = $fixtureHash
         fixtureAndCopyUnchanged = $true
-        sourceIcon = 'native/wordstrike/assets/app-icon/wordstrike-geometric-256.png'
-        sourceIconSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $repositoryRoot 'native/wordstrike/assets/app-icon/wordstrike-geometric-256.png')).Hash
+        sourceIcon = 'assets/app-icon/wordstrike-geometric-256.png'
+        sourceIconSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $repositoryRoot 'assets/app-icon/wordstrike-geometric-256.png')).Hash
         spawnedProcessId = $appProcess.Id
         capturedWindowProcessId = $windowProcessId
         foregroundVerified = $true

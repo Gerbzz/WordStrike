@@ -482,7 +482,7 @@ fn text_args(arguments: Vec<std::ffi::OsString>) -> (Vec<String>, Vec<std::path:
             Err(a) if args.last().is_some_and(|p| matches!(p.as_str(), "--control" | "--control-token" | "--control-token-file")) => {
                 // Unlike `eprintln!`, never panics.
                 let (n, lossy) = (i + 1, a.to_string_lossy());
-                let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("wordcraft: argument {n} is not valid Unicode: {lossy}\n"));
+                let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("wordstrike: argument {n} is not valid Unicode: {lossy}\n"));
                 std::process::exit(2);
             }
             Err(a) => files.push(a.into()),
@@ -531,7 +531,7 @@ fn open_non_unicode(app: &mut WordApp, path: &std::path::Path) {
 
 /// Writes `message` and a newline to standard error. Unlike `eprintln!`, never panics.
 fn complain(message: std::fmt::Arguments<'_>) {
-    let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("wordcraft: {message}\n"));
+    let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("wordstrike: {message}\n"));
 }
 
 fn initialize_nightly_process_identity() -> Result<(), process_identity::IdentityError> {
@@ -564,7 +564,7 @@ fn report_launch_profile_error(error: &str) {
             return;
         }
         let _ = rfd::MessageDialog::new()
-            .set_title("WordCraft Nightly")
+            .set_title("WordStrike Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -741,7 +741,7 @@ fn main() -> eframe::Result {
             "--sample" => sample = true,
             "--version" => {
                 // A nightly build reported its channel line before this parser ran.
-                println!("wordcraft {} ({})", env!("CARGO_PKG_VERSION"), build_sha());
+                println!("wordstrike {} ({})", env!("CARGO_PKG_VERSION"), build_sha());
                 return Ok(());
             }
             // Before the window opens (#968). Unlike `print!`, a closed stdout can't panic.
@@ -781,7 +781,7 @@ fn main() -> eframe::Result {
     // Nightly runs the Launcher's documents only: no control server, token file or automation
     // switch, and none inherited from a stable launch's environment.
     if launch_profile::current().is_nightly() && (control.port.is_some() || control.token.is_some() || control.token_file.is_some()) {
-        complain(format_args!("a WordCraft Nightly window does not start a control server; open documents through ArtCraft Launcher"));
+        complain(format_args!("a WordStrike Nightly window does not start a control server; open documents through PWDS Strike Launcher"));
         std::process::exit(2);
     }
     let nightly = launch_profile::current().is_nightly();
@@ -895,7 +895,7 @@ fn main() -> eframe::Result {
         }
     };
     let session_health_warning: Option<String> = health_unavailable.then(|| {
-        "WordCraft Nightly could not record session health in its private profile. You can still edit, but abnormal-exit detection is unavailable."
+        "WordStrike Nightly could not record session health in its private profile. You can still edit, but abnormal-exit detection is unavailable."
             .to_string()
     });
     let previous_nightly_unclean = nightly_record.as_ref().is_some_and(nightly_session::Session::previous_unclean);
@@ -1065,7 +1065,7 @@ fn main() -> eframe::Result {
         }
         if previous_nightly_unclean {
             app.status_long(
-                    "The previous WordCraft Nightly session did not finish normally. You can report a problem from Help › About. No diagnostics have been sent.",
+                    "The previous WordStrike Nightly session did not finish normally. You can report a problem from Help › About. No diagnostics have been sent.",
                 );
             noticed_in_window.store(true, std::sync::atomic::Ordering::Relaxed);
         }

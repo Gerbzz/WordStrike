@@ -1,0 +1,19 @@
+{
+  "id": "wordstrike",
+  "name": "WordStrike",
+  "repo": "Gerbzz/WordStrike",
+  "category": "office",
+  "lane": "bucket_a",
+  "upstream": "storytold/wordcraft",
+  "upstream_commit": "18b29644beb1ee88259e7230d983c4156ef72e71",
+  "upstream_version": "0.22.0",
+  "stack": "rust-egui-craft",
+  "cargo_package": "wordcraft",
+  "cargo_bin": "wordstrike",
+  "binary_name": "wordstrike.exe",
+  "portable_zip_pattern": "WordStrike-windows-x64.zip",
+  "appdata_dir": "%APPDATA%\\WordStrike",
+  "app_id": "com.prowebdevsolutions.wordstrike",
+  "icon": "assets/app-icon/wordstrike-geometric.ico",
+  "release_workflow": ".github/workflows/release-windows.yml"
+}

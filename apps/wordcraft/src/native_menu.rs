@@ -13,9 +13,9 @@ use serde_json::json;
 #[cfg(target_os = "macos")]
 use wordcraft_ui_egui::{WordApp, i18n};
 
-const APP_NAME: &str = "WordCraft";
-const ABOUT: &str = "About WordCraft";
-const QUIT: &str = "Quit WordCraft";
+const APP_NAME: &str = "WordStrike";
+const ABOUT: &str = "About WordStrike";
+const QUIT: &str = "Quit WordStrike";
 
 /// Edit menu entries: `(command id, English label, default macOS chord)`.
 const EDIT_ITEMS: [Option<(&str, &str, Option<Chord>)>; 9] = [
@@ -287,10 +287,10 @@ mod tests {
     /// The catalogs translate "About WordCraft" and have no "About {app}" row.
     #[test]
     fn about_shows_the_catalogs_translation() {
-        let translate = |s: &'static str| if s == "About WordCraft" { "Über WordCraft".to_owned() } else { s.to_owned() };
+        let translate = |s: &'static str| if s == "About WordStrike" { "Über WordStrike".to_owned() } else { s.to_owned() };
         let layout = layout(&translate);
         let about = layout.bar.items().into_iter().find(|item| item.role == Some(ItemRole::About)).unwrap();
-        assert_eq!(about.label, "Über WordCraft");
+        assert_eq!(about.label, "Über WordStrike");
     }
 
     /// ⌘Q and the menu's Quit run `ui.quit`, which asks about unsaved documents; craft's built-in Quit only closes the root window (#8709).

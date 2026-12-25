@@ -21,7 +21,7 @@ are intentionally excluded so `storytold` CI, rules, and trademarks do not leak 
 - Settings directory: `%APPDATA%\WordStrike` (Windows), `~/Library/Application Support/WordStrike` (macOS), `$XDG_CONFIG_HOME/wordstrike` (Linux) (`crates/control-key/src/lib.rs`).
 - Icons: `assets/app-icon/wordstrike-geometric*` rendered from `assets/branding/WordStrike-geometric.svg`.
 - Auto-updates & OS default-app registration: disabled (`crates/ui-egui/src/updates_ui.rs`, `apps/wordcraft/src/main.rs`).
-- Modified first-party manifests omit `license.workspace = true` (`apps/wordcraft`, `crates/engine`, `crates/ui-egui`, `crates/control-key`, `legacy/wordstrike`).
+- Modified first-party manifests omit `license.workspace = true` (`apps/wordcraft`, `crates/engine`, `crates/mcp`, `crates/ui-egui`, `crates/control-key`, `legacy/wordstrike`).
 
 ## Legacy document conversion
 

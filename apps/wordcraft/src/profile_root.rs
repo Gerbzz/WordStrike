@@ -13,11 +13,11 @@ use std::path::PathBuf;
 
 use craft_nightly::AppProfileSpec;
 
-pub const APP_ID: &str = "wordcraft";
-pub const DISPLAY_NAME: &str = "WordCraft";
-pub const STABLE_PACKAGE_ID: &str = "ai.storyteller.wordcraft";
-pub const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.wordcraft.nightly";
-pub const STABLE_DIR_NAMES: &[&str] = &["wordcraft", "WordCraft", "craft-fonts", "Craft Fonts"];
+pub const APP_ID: &str = "wordstrike";
+pub const DISPLAY_NAME: &str = "WordStrike";
+pub const STABLE_PACKAGE_ID: &str = "com.prowebdevsolutions.wordstrike";
+pub const NIGHTLY_PACKAGE_ID: &str = "com.prowebdevsolutions.wordstrike.nightly";
+pub const STABLE_DIR_NAMES: &[&str] = &["wordstrike", "WordStrike", "craft-fonts", "Craft Fonts"];
 pub const FORBIDDEN_ENV_VARS: &[&str] = &["WORDCRAFT_PROFILE_DIR"];
 pub const FOLDER_ONLY_ENTRIES: &[&str] = &["recovery", "logs", "fonts", "Templates", "FontStore"];
 
@@ -56,34 +56,34 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
     let mut roots = Vec::new();
     #[cfg(target_os = "windows")]
     {
-        // Per-user and per-machine MSI install locations.
+        // Per-user and per-machine install locations.
         if let Some(local) =
             non_empty_abs(&env, "LOCALAPPDATA").or_else(|| non_empty_abs(&env, "USERPROFILE").map(|p| p.join("AppData").join("Local")))
         {
-            roots.push(local.join("Programs").join("ArtCraft").join("WordCraft"));
+            roots.push(local.join("Programs").join("PWDS").join("WordStrike"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(&env, key) {
-                roots.push(base.join("ArtCraft").join("WordCraft"));
+                roots.push(base.join("PWDS").join("WordStrike"));
             }
         }
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         // Native packages' locations and the stable Flatpak's per-app data folder.
-        roots.extend(["/usr/bin/wordcraft", "/usr/local/bin/wordcraft", "/opt/wordcraft"].map(PathBuf::from));
+        roots.extend(["/usr/bin/wordstrike", "/usr/local/bin/wordstrike", "/opt/wordstrike"].map(PathBuf::from));
         if let Some(home) = non_empty_abs(&env, "HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.wordcraft"));
+            roots.push(home.join(".var/app/com.prowebdevsolutions.wordstrike"));
         }
     }
     #[cfg(target_os = "macos")]
     {
-        roots.push(PathBuf::from("/Applications/WordCraft.app"));
+        roots.push(PathBuf::from("/Applications/WordStrike.app"));
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.wordcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.wordcraft.savedState"));
-            roots.push(home.join("Applications/WordCraft.app"));
+            roots.push(library.join("Preferences/com.prowebdevsolutions.wordstrike.plist"));
+            roots.push(library.join("Saved Application State/com.prowebdevsolutions.wordstrike.savedState"));
+            roots.push(home.join("Applications/WordStrike.app"));
         }
     }
     #[cfg(not(any(unix, target_os = "windows")))]
@@ -149,10 +149,10 @@ mod tests {
     fn linux_extra_forbidden_roots_cover_native_packages_and_stable_flatpak() {
         let env = BTreeMap::from([(String::from("HOME"), OsString::from("/home/tester"))]);
         let roots = extra_forbidden_roots_with(|k| env.get(k).cloned());
-        assert!(roots.contains(&PathBuf::from("/usr/bin/wordcraft")));
-        assert!(roots.contains(&PathBuf::from("/usr/local/bin/wordcraft")));
-        assert!(roots.contains(&PathBuf::from("/opt/wordcraft")));
-        assert!(roots.contains(&PathBuf::from("/home/tester/.var/app/ai.storyteller.wordcraft")));
+        assert!(roots.contains(&PathBuf::from("/usr/bin/wordstrike")));
+        assert!(roots.contains(&PathBuf::from("/usr/local/bin/wordstrike")));
+        assert!(roots.contains(&PathBuf::from("/opt/wordstrike")));
+        assert!(roots.contains(&PathBuf::from("/home/tester/.var/app/com.prowebdevsolutions.wordstrike")));
     }
 
     #[cfg(target_os = "macos")]
@@ -160,10 +160,10 @@ mod tests {
     fn macos_extra_forbidden_roots_cover_bundles_plist_and_saved_state() {
         let env = BTreeMap::from([(String::from("HOME"), OsString::from("/Users/tester"))]);
         let roots = extra_forbidden_roots_with(|k| env.get(k).cloned());
-        assert!(roots.contains(&PathBuf::from("/Applications/WordCraft.app")));
-        assert!(roots.contains(&PathBuf::from("/Users/tester/Applications/WordCraft.app")));
-        assert!(roots.contains(&PathBuf::from("/Users/tester/Library/Preferences/ai.storyteller.wordcraft.plist")));
-        assert!(roots.contains(&PathBuf::from("/Users/tester/Library/Saved Application State/ai.storyteller.wordcraft.savedState")));
+        assert!(roots.contains(&PathBuf::from("/Applications/WordStrike.app")));
+        assert!(roots.contains(&PathBuf::from("/Users/tester/Applications/WordStrike.app")));
+        assert!(roots.contains(&PathBuf::from("/Users/tester/Library/Preferences/com.prowebdevsolutions.wordstrike.plist")));
+        assert!(roots.contains(&PathBuf::from("/Users/tester/Library/Saved Application State/com.prowebdevsolutions.wordstrike.savedState")));
     }
 
     #[cfg(target_os = "windows")]
@@ -175,9 +175,9 @@ mod tests {
             (String::from("ProgramFiles(x86)"), OsString::from(r"C:\Program Files (x86)")),
         ]);
         let roots = extra_forbidden_roots_with(|k| env.get(k).cloned());
-        assert!(roots.contains(&PathBuf::from(r"C:\Users\tester\AppData\Local\Programs\ArtCraft\WordCraft")));
-        assert!(roots.contains(&PathBuf::from(r"C:\Program Files\ArtCraft\WordCraft")));
-        assert!(roots.contains(&PathBuf::from(r"C:\Program Files (x86)\ArtCraft\WordCraft")));
+        assert!(roots.contains(&PathBuf::from(r"C:\Users\tester\AppData\Local\Programs\PWDS\WordStrike")));
+        assert!(roots.contains(&PathBuf::from(r"C:\Program Files\PWDS\WordStrike")));
+        assert!(roots.contains(&PathBuf::from(r"C:\Program Files (x86)\PWDS\WordStrike")));
     }
 
     #[test]

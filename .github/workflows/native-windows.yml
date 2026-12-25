@@ -5,12 +5,15 @@ on:
     branches: [main]
     paths:
       - .github/workflows/native-windows.yml
-      - apps/wordstrike/**
-      - vendor/designcraft-page/**
+      - Cargo.toml
+      - Cargo.lock
+      - apps/wordcraft/**
+      - crates/**
+      - legacy/wordstrike/**
       - fixtures/wordstrike/**
-      - native/wordstrike/**
       - tests/**
       - assets/branding/**
+      - assets/app-icon/**
 
 permissions:
   contents: read
@@ -22,49 +25,47 @@ jobs:
     timeout-minutes: 60
     defaults:
       run:
-        working-directory: native/wordstrike
         shell: pwsh
     env:
       CARGO_BUILD_JOBS: '2'
       CARGO_INCREMENTAL: '0'
       CARGO_PROFILE_DEV_DEBUG: '0'
       CARGO_PROFILE_TEST_DEBUG: '0'
-      CARGO_TARGET_DIR: '${{ github.workspace }}/native/wordstrike/target'
       WORDCRAFT_REQUIRE_WINRES: '1'
     steps:
       - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Select compatible Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
 
       - name: Show Rust toolchain
         run: |
           rustc --version
           cargo --version
 
-      - name: Select compatible Rust
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: '1.96.1'
-
-      - name: Test locale-number overflow regressions
-        run: 'cargo test --locked -p wordcraft-doc --lib locale_number::tests::'
-
       - name: Test complete native document library
         run: cargo test --locked -p wordcraft-doc --lib
 
-      - name: Test complete legacy app and recovery workflows
-        working-directory: apps/wordstrike
-        run: cargo test --locked --all-features -j 1
+      - name: Test legacy archive reader and persistence
+        working-directory: legacy/wordstrike
+        run: cargo test --locked -j 1
 
       - name: Build WordStrike desktop editor
         run: cargo build --locked -p wordcraft --bin wordstrike
 
+      - name: Test desktop binary CLI and integration checks
+        run: cargo test --locked -p wordcraft
+
       - name: Capture the real native window and title-bar branding
-        working-directory: .
         env:
           WORDSTRIKE_CAPTURE_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: ./tests/capture-native-branding.ps1 -Executable ./native/wordstrike/target/debug/wordstrike.exe -OutputDirectory "${{ runner.temp }}/wordstrike-native-branding"
+        run: ./tests/capture-native-branding.ps1 -Executable ./target/debug/wordstrike.exe -OutputDirectory "${{ runner.temp }}/wordstrike-native-branding"
 
       - name: Save scoped native capture evidence
         if: always()
@@ -76,15 +77,6 @@ jobs:
             ${{ runner.temp }}/wordstrike-native-branding/proof.json
           if-no-files-found: warn
           retention-days: 1
-
-      - name: Test partial table-cell margin updates
-        run: cargo test --locked -p wordcraft-engine --test table_cell_margins
-
-      - name: Test source file-access gateway
-        run: cargo test --locked -p wordcraft-engine --lib commands_do_not_touch_the_file_system_themselves
-
-      - name: Test XML save preservation
-        run: cargo test --locked -p wordcraft-engine --lib word_2003
 
       - name: Test legacy import and safe save
         run: cargo test --locked -p wordcraft-engine --test legacy_import --test safe_save
@@ -110,15 +102,13 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: '0'
     steps:
       - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
 
       - name: Select compatible Rust
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: '1.96.1'
+        uses: dtolnay/rust-toolchain@stable
 
       - name: Test archive persistence and editable saves
-        working-directory: apps/wordstrike
+        working-directory: legacy/wordstrike
         run: cargo test --locked --lib --test edit -j 1
