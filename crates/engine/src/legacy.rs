@@ -1,6 +1,7 @@
 //! Loss-aware conversion of the original `.wstrike` archive into a WordCraft document.
 
 use std::path::Path;
+use std::sync::Arc;
 
 use wordcraft_doc::numbering::ListKind;
 use wordcraft_doc::para::{Float, OBJ, PAGE_BREAK, Run};
@@ -77,7 +78,7 @@ pub fn convert_path(path: &Path) -> Result<Document, String> {
                         Some((was_ordered, num)) if was_ordered == *ordered => num,
                         _ => {
                             let kind = if *ordered { ListKind::Numbered } else { ListKind::Bullet };
-                            let num = doc.numbering.add_list(kind);
+                            let num = Arc::make_mut(&mut doc.numbering).add_list(kind);
                             current_list = Some((*ordered, num));
                             num
                         }
