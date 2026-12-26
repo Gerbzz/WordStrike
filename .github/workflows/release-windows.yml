@@ -7,17 +7,26 @@ on:
         description: 'Optional release version override (defaults to Cargo.toml version)'
         required: false
         default: ''
+      require_signed:
+        description: 'Fail the build if Azure Artifact Signing is not configured'
+        required: false
+        type: boolean
+        default: false
   push:
     tags:
       - 'v*'
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   release-windows:
     runs-on: windows-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
+      id-token: write
     defaults:
       run:
         shell: pwsh
@@ -67,11 +76,7 @@ jobs:
       - name: Build WordStrike release binary (Windows x64)
         run: cargo build --release --locked --target x86_64-pc-windows-msvc -p wordcraft --bin wordstrike
 
-      - name: Package portable ZIP and build manifest
-        env:
-          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
-          RELEASE_TAG: ${{ github.ref_name }}
-          COMMIT_SHA: ${{ github.sha }}
+      - name: Stage portable release files
         run: |
           $ErrorActionPreference = 'Stop'
           $binPath = 'target/x86_64-pc-windows-msvc/release/wordstrike.exe'
@@ -79,6 +84,7 @@ jobs:
             throw "Expected release binary not found at $binPath"
           }
 
+          Remove-Item -Recurse -Force 'dist' -ErrorAction SilentlyContinue
           $stageDir = 'dist/stage'
           $outDir = 'dist/out'
           New-Item -ItemType Directory -Force -Path $stageDir, $outDir | Out-Null
@@ -89,6 +95,121 @@ jobs:
               Copy-Item -LiteralPath $doc -Destination (Join-Path $stageDir $doc)
             }
           }
+
+      - name: Check Windows signing configuration
+        id: sign_cfg
+        env:
+          REQUIRE_SIGNED: ${{ github.event.inputs.require_signed || inputs.require_signed }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT || secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT || secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_CERT_PROFILE: ${{ vars.AZURE_CERT_PROFILE || secrets.AZURE_CERT_PROFILE }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $clientId = "$($env:AZURE_CLIENT_ID)".Trim()
+          $tenantId = "$($env:AZURE_TENANT_ID)".Trim()
+          $clientSecret = "$($env:AZURE_CLIENT_SECRET)".Trim()
+          $endpoint = "$($env:AZURE_SIGNING_ENDPOINT)".Trim()
+          $account = "$($env:AZURE_SIGNING_ACCOUNT)".Trim()
+          $profile = "$($env:AZURE_CERT_PROFILE)".Trim()
+
+          $enabled = (-not [string]::IsNullOrWhiteSpace($clientId)) `
+            -and (-not [string]::IsNullOrWhiteSpace($tenantId)) `
+            -and (-not [string]::IsNullOrWhiteSpace($endpoint)) `
+            -and (-not [string]::IsNullOrWhiteSpace($account)) `
+            -and (-not [string]::IsNullOrWhiteSpace($profile))
+          $useOidc = $enabled -and [string]::IsNullOrWhiteSpace($clientSecret)
+
+          $enabledStr = if ($enabled) { 'true' } else { 'false' }
+          $useOidcStr = if ($useOidc) { 'true' } else { 'false' }
+
+          "enabled=$enabledStr" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "use_oidc=$useOidcStr" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "endpoint=$endpoint" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "account=$account" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "profile=$profile" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "SIGNING_ENABLED=$enabledStr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          if (-not $enabled) {
+            if ($env:REQUIRE_SIGNED -eq 'true') {
+              throw 'Azure Artifact Signing is required (require_signed=true), but signing credentials/configuration are missing.'
+            }
+            Write-Output '::warning::Azure Artifact Signing not configured; building unsigned release artifacts.'
+          } else {
+            $mode = if ($useOidc) { 'OIDC' } else { 'Service Principal' }
+            Write-Output "Azure Artifact Signing enabled ($mode): account=$account, profile=$profile, endpoint=$endpoint"
+          }
+
+      - name: Azure Login (OIDC)
+        if: steps.sign_cfg.outputs.enabled == 'true' && steps.sign_cfg.outputs.use_oidc == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          allow-no-subscriptions: ${{ secrets.AZURE_SUBSCRIPTION_ID == '' }}
+
+      - name: Sign staged Windows binaries (OIDC)
+        if: steps.sign_cfg.outputs.enabled == 'true' && steps.sign_cfg.outputs.use_oidc == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ steps.sign_cfg.outputs.endpoint }}
+          signing-account-name: ${{ steps.sign_cfg.outputs.account }}
+          certificate-profile-name: ${{ steps.sign_cfg.outputs.profile }}
+          files-folder: ${{ github.workspace }}\dist\stage
+          files-folder-filter: 'exe,msi'
+          files-folder-recurse: true
+          file-digest: 'SHA256'
+          timestamp-rfc3161: 'http://timestamp.acs.microsoft.com'
+          timestamp-digest: 'SHA256'
+
+      - name: Sign staged Windows binaries (Service Principal)
+        if: steps.sign_cfg.outputs.enabled == 'true' && steps.sign_cfg.outputs.use_oidc != 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ steps.sign_cfg.outputs.endpoint }}
+          signing-account-name: ${{ steps.sign_cfg.outputs.account }}
+          certificate-profile-name: ${{ steps.sign_cfg.outputs.profile }}
+          files-folder: ${{ github.workspace }}\dist\stage
+          files-folder-filter: 'exe,msi'
+          files-folder-recurse: true
+          file-digest: 'SHA256'
+          timestamp-rfc3161: 'http://timestamp.acs.microsoft.com'
+          timestamp-digest: 'SHA256'
+
+      - name: Verify Authenticode signatures
+        if: steps.sign_cfg.outputs.enabled == 'true'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stageDir = 'dist\stage'
+          $files = @(Get-ChildItem -LiteralPath $stageDir -Recurse -File | Where-Object { $_.Extension -in @('.exe', '.msi') })
+          if ($files.Count -eq 0) {
+            throw "No staged .exe or .msi files found under $stageDir to verify."
+          }
+          foreach ($f in $files) {
+            $sig = Get-AuthenticodeSignature -LiteralPath $f.FullName
+            if ($sig.Status -ne 'Valid') {
+              throw "Invalid Authenticode signature on $($f.FullName): Status=$($sig.Status) ($($sig.StatusMessage))"
+            }
+            Write-Output "Verified Authenticode signature: $($f.Name) ($($sig.SignerCertificate.Subject))"
+          }
+
+      - name: Package portable ZIP and build manifest
+        env:
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          SIGNING_ENABLED: ${{ steps.sign_cfg.outputs.enabled }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stageDir = 'dist/stage'
+          $outDir = 'dist/out'
+          $signed = ($env:SIGNING_ENABLED -eq 'true')
 
           $binHash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $stageDir 'wordstrike.exe')).Hash.ToLowerInvariant()
           $binSize = (Get-Item -LiteralPath (Join-Path $stageDir 'wordstrike.exe')).Length
@@ -105,6 +226,7 @@ jobs:
             binary_name = 'wordstrike.exe'
             binary_sha256 = $binHash
             binary_size_bytes = $binSize
+            signed = $signed
             built_at_utc = $builtAtUtc
           }
           $stageManifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $stageDir 'build-manifest.json') -Encoding utf8
@@ -126,6 +248,7 @@ jobs:
             platform = 'windows-x64'
             binary_name = 'wordstrike.exe'
             portable_zip = $zipName
+            signed = $signed
             built_at_utc = $builtAtUtc
             checksums = [ordered]@{
               'wordstrike.exe' = $binHash
