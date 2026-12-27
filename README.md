@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/branding/WordStrike-geometric.svg" alt="WordStrike: a bound page with a structured text measure" width="160" height="160">
+  <img src="assets/branding/WordStrike.png" alt="WordStrike v2 instant-recognition logo" width="160" height="160">
 </p>
 
 <h1 align="center">WordStrike</h1>
