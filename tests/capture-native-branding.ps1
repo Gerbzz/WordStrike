@@ -101,8 +101,17 @@ try {
             $writer = [IO.StreamWriter]::new($stream, [Text.UTF8Encoding]::new($false), 4096, $true)
             $reader = [IO.StreamReader]::new($stream, [Text.UTF8Encoding]::new($false), $false, 4096, $true)
             try {
-                # Never log or save the request: it contains the ephemeral control key.
-                $request = @{ id = 1; key = $controlKey; method = $Method; params = $Parameters }
+                # Authenticate once per connection; never log or save the ephemeral control token.
+                $authRequest = @{ id = 1; method = 'auth'; params = @{ token = $controlKey } }
+                $writer.WriteLine(($authRequest | ConvertTo-Json -Compress -Depth 5))
+                $writer.Flush()
+                $authLine = $reader.ReadLine()
+                if (-not $authLine) { throw "WordStrike returned no auth reply for $Method." }
+                $authReply = $authLine | ConvertFrom-Json -AsHashtable
+                if (-not $authReply.ContainsKey('ok') -or -not $authReply.ok) {
+                    throw "WordStrike rejected control authentication."
+                }
+                $request = @{ id = 2; method = $Method; params = $Parameters }
                 $writer.WriteLine(($request | ConvertTo-Json -Compress -Depth 10))
                 $writer.Flush()
                 $line = $reader.ReadLine()
@@ -126,7 +135,7 @@ try {
         throw 'The expected public sample document was not loaded.'
     }
     $ui = Invoke-WordStrikeControl 'ui.inspect'
-    if ($ui.dirty -or $null -ne $ui.dialog) { throw 'The sample is dirty or a dialog obscures it.' }
+    if ($ui.dirty -or (@($ui.dialogs).Count -gt 0)) { throw 'The sample is dirty or a dialog obscures it.' }
 
     $deadline = [DateTime]::UtcNow.AddSeconds(15)
     do {
@@ -142,8 +151,10 @@ try {
     $title = [Text.StringBuilder]::new(1024)
     $null = [WordStrikeCaptureWindow]::GetWindowText($window, $title, $title.Capacity)
     if ($title.ToString() -notmatch 'WordStrike') { throw 'The native window title is not WordStrike.' }
-    if (([WordStrikeCaptureWindow]::GetWindowStyle($window, -16) -band 0x00C00000) -ne 0x00C00000) {
-        throw 'The actual Windows caption is absent; a client-only capture is insufficient.'
+    $windowStyle = [WordStrikeCaptureWindow]::GetWindowStyle($window, -16)
+    $integratedChrome = (($windowStyle -band 0x00C00000) -ne 0x00C00000)
+    if (($windowStyle -band 0x10000000) -eq 0) {
+        throw 'The native WordStrike window is not visible.'
     }
     $smallIcon = [WordStrikeCaptureWindow]::SendMessage($window, 0x007F, [IntPtr]::Zero, [IntPtr]::Zero)
     if ($smallIcon -eq [IntPtr]::Zero) {
@@ -215,7 +226,7 @@ try {
         spawnedProcessId = $appProcess.Id
         capturedWindowProcessId = $windowProcessId
         foregroundVerified = $true
-        windowsCaptionPresent = $true
+        integratedWindowsChrome = $integratedChrome
         nativeSmallIconPresent = $true
         title = $title.ToString()
         documentPages = $document.pages

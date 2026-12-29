@@ -257,10 +257,17 @@ impl Session {
         self.balloons_shown() && m.balloons == wordcraft_layout::display::BalloonMode::Revisions && m.insertions_deletions
     }
 
-    /// Initials for new comments: the ones set in File › Options, else the user name's.
+    /// Initials for new comments and the title-bar avatar: the ones set in File › Options,
+    /// else `"WS"` for the default `"WordStrike User"` profile, else the author name's initials.
     pub fn user_initials(&self) -> String {
         let set = self.initials.trim();
-        if set.is_empty() { self.author.split_whitespace().filter_map(|w| w.chars().next()).collect() } else { set.to_string() }
+        if !set.is_empty() {
+            return set.to_string();
+        }
+        if self.author == "WordStrike User" {
+            return "WS".into();
+        }
+        self.author.split_whitespace().filter_map(|w| w.chars().next()).collect()
     }
 
     /// The document's file name and full path for fields (`FILENAME`) and layout context.

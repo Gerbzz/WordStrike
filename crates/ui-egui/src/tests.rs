@@ -2444,7 +2444,7 @@ fn programmatic_calls_cannot_change_the_default_apps() {
 #[test]
 fn the_default_app_button_shows_only_with_the_hosts_hook() {
     use egui_kittest::kittest::Queryable;
-    const LABEL: &str = "Make WordCraft the default for Word documents…";
+    const LABEL: &str = "Make WordStrike the default for Word documents…";
     for hook in [false, true] {
         let calls = std::rc::Rc::new(std::cell::Cell::new(0));
         let mut a = app();
@@ -2459,7 +2459,7 @@ fn the_default_app_button_shows_only_with_the_hosts_hook() {
         let mut h = crate::test_harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|_| a);
         h.run_steps(4);
         assert!(
-            h.query_by_role_and_label(egui::accesskit::Role::CheckBox, "Show the community button in the title bar").is_some(),
+            h.query_by_role_and_label(egui::accesskit::Role::CheckBox, "Show the PWDS website link in File").is_some(),
             "hook {hook}: the Options page rendered"
         );
         assert_eq!(h.query_all_by_label_contains(LABEL).count(), hook as usize, "hook {hook}: one caption on the button");

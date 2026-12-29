@@ -157,7 +157,7 @@ fn a_ribbon_tab_picked_from_more_tabs_has_the_focus_unless_it_was_clicked() {
     // Home is the open tab, so its row is a checked one.
     let (help, home) = ((Role::MenuItem, "Help"), (Role::MenuItemCheckBox, "Home"));
     for (how, (row, tab)) in [("screen reader", help), ("screen reader", home), ("keys", help), ("pointer", help)] {
-        let mut h = crate::test_harness::builder().with_size(egui::vec2(760.0, 700.0)).build_eframe(|_| typed());
+        let mut h = crate::test_harness::builder().with_size(egui::vec2(640.0, 700.0)).build_eframe(|_| typed());
         h.run_steps(4);
         assert!(h.query_by_role_and_label(Role::Tab, "Help").is_none(), "the strip has no room for Help");
         if how == "keys" {
@@ -188,12 +188,11 @@ fn a_ribbon_tab_picked_from_more_tabs_has_the_focus_unless_it_was_clicked() {
     }
 }
 
-/// Citations › Provider: the command takes only "zotero"; anything else is an error, never a
-/// panic; it changes nothing and adds no undo step. The tab's Provider menu has one item, Zotero,
-/// marked as chosen.
+/// `ui.citations.provider` remains script-compatible for "zotero", while the single-option no-op
+/// Provider dropdown is removed from the Citations ribbon tab so only actionable Zotero controls show.
 #[test]
 fn citations_provider_menu_has_zotero_checked() {
-    use egui_kittest::kittest::{By, NodeT, Queryable};
+    use egui_kittest::kittest::Queryable;
     let mut a = app();
     let depth = a.session.undo_depth();
     assert_eq!(a.run("ui.citations.provider", json!({"value": "zotero"})).unwrap(), json!({"provider": "zotero"}));
@@ -206,12 +205,11 @@ fn citations_provider_menu_has_zotero_checked() {
     a.run("ui.tab", json!({"tab": "Citations"})).unwrap();
     let mut h = crate::test_harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|_| a);
     h.run_steps(4);
-    h.get_by_role_and_label(egui::accesskit::Role::Button, "Provider").click();
-    h.run_steps(3);
-    let items: Vec<_> = h.query_all(By::new().label_contains("Zotero")).collect();
-    assert_eq!(items.len(), 1, "the menu has exactly one item, Zotero");
-    let checked = items.first().map(|n| n.accesskit_node().toggled().is_some() || n.accesskit_node().is_selected().is_some());
-    assert_eq!(checked, Some(true), "and it is marked as the chosen one");
+    assert!(
+        h.query_by_role_and_label(egui::accesskit::Role::Button, "Provider").is_none(),
+        "single-option no-op Provider button must not clutter the Citations tab"
+    );
+    assert!(h.query_by_role_and_label(egui::accesskit::Role::Button, "Refresh").is_some(), "actionable Zotero controls remain available");
 }
 
 /// A size picked on Insert › Table's grid, with the pointer or the keys, hands the keyboard to the new table, so

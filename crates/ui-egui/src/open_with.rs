@@ -295,7 +295,7 @@ fn show_chooser(path: &Path, _parent: &str) -> Result<(), String> {
 
 #[cfg(not(any(target_os = "linux", windows)))]
 fn show_chooser(_path: &Path, _parent: &str) -> Result<(), String> {
-    Err("this system has no app chooser WordCraft can use".into())
+    Err("this system has no app chooser WordStrike can use".into())
 }
 
 impl WordApp {

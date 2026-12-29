@@ -120,9 +120,19 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
     // The tabs shown: File, the user's tabs in their order (Customize Ribbon, #379), then the
     // contextual ones (the Outlining tab right after File). A contextual tab (Table, Picture
     // Format) may be stored while the selection moved away, and a tab may have been hidden.
+    // Progressive disclosure: Mailings, Developer, and Citations are hidden by default to keep
+    // the writing ribbon focused; if a script or command explicitly selects one while using the
+    // default ribbon layout, reveal it for that tab without mutating user preferences.
     let user_tabs = app.session.ribbon.tabs().into_owned();
+    let default_hidden_active =
+        app.session.ribbon.ribbon_is_default() && wordcraft_engine::ribbon::DEFAULT_HIDDEN_TABS.contains(&app.ui.tab.as_str());
     let mut names: Vec<(String, bool)> = vec![("File".to_string(), false)];
-    names.extend(user_tabs.iter().filter(|e| !e.hidden).map(|e| (e.name.clone(), e.custom)));
+    names.extend(
+        user_tabs
+            .iter()
+            .filter(|e| !e.hidden || (default_hidden_active && e.name == app.ui.tab))
+            .map(|e| (e.name.clone(), e.custom)),
+    );
     for ct in contextual_tabs(&app.session) {
         if ct == "Outlining" {
             names.insert(1.min(names.len()), (ct.to_string(), false));
@@ -158,13 +168,13 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
             .checked(track),
     ];
     let ends = [
-        // The strip lays these out start to end, so Share, the old strip's outermost button, comes last. Comments and
-        // Editing are plain (ghost) buttons, as in v0.18.1; Share is a filled accent button.
+        // The strip lays these out start to end, so Export, the sole primary CTA in the editor chrome,
+        // comes last. Comments and Editing remain quiet ghost controls so Export owns primary accent.
         StripEnd::command(tl!("Comments").to_string(), IconSpec::svg(IconId::new("comment")), CommandRef::new("view.commentsPane")),
         StripEnd::menu(editing_label.to_string(), IconSpec::svg(IconId::new("wordcraft.pencil")), &modes),
         StripEnd::command(
-            tl!("Share").to_string(),
-            IconSpec::svg(IconId::new("share")),
+            tl!("Export").to_string(),
+            IconSpec::svg(IconId::new("wordcraft.export")),
             CommandRef::with_params("ui.backstage", json!({"value": true, "page": "export"})),
         )
         .variant(Variant::PRIMARY),
@@ -189,8 +199,8 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
         .show(ui, |row, key| {
             let entry = user_tabs.iter().find(|e| e.name == *key);
             match entry {
-                // Every tab hidden: nothing to show.
-                Some(e) if e.hidden => return,
+                // Every tab hidden: nothing to show unless temporarily revealed via `ui.tab`.
+                Some(e) if e.hidden && !(default_hidden_active && e.name == *key) => return,
                 Some(e) if e.custom => return custom_groups(row, app, &e.groups),
                 _ => {}
             }

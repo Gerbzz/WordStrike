@@ -48,9 +48,16 @@ impl WordApp {
             }
         }
         // The library does not wake the window for a queued capture or an access-tree wait; both
-        // need passes to settle (`Captures` leaves the repainting to the app).
+        // need passes to settle (`Captures` leaves the repainting to the app). Under windowless
+        // root (Windows/macOS), wake the active child document viewport too so its GPU swapchain
+        // actually presents the follow-up frame that completes `ui.screenshot`.
         if channel.waiting() > 0 || channel.captures.any_pending() {
-            ctx.request_repaint_after(std::time::Duration::from_millis(16));
+            let delay = std::time::Duration::from_millis(16);
+            ctx.request_repaint_after(delay);
+            let active = self.active_viewport();
+            if active != egui::ViewportId::ROOT {
+                ctx.request_repaint_after_for(delay, active);
+            }
         }
         self.control = Some(channel);
     }

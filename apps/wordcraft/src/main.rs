@@ -858,6 +858,16 @@ fn main() -> eframe::Result {
     };
     #[cfg(not(all(unix, not(target_os = "macos"))))]
     let x11 = false;
+    // Unified single-bar window chrome: integrate the OS caption buttons into WordStrike's
+    // title bar on Windows/macOS/desktop Linux rather than stacking a redundant OS title bar
+    // above the custom strip (users can still opt into native chrome via WORDSTRIKE_TITLEBAR=system).
+    let window_backend = if x11 { craft::window::policy::Backend::X11 } else { craft::window::policy::Backend::from_env() };
+    let frame_decision = craft::window::policy::decide_for(
+        craft::window::Prefix::new("WORDSTRIKE"),
+        window_backend,
+        craft::window::policy::TitleBarPref::Integrated,
+    );
+    options.viewport = craft::window::policy::apply(options.viewport, &frame_decision.frame);
     // What the OS asks of a running app arrives here; its wake repaints once the window exists.
     let repaint: Arc<OnceLock<egui::Context>> = Arc::new(OnceLock::new());
     let (intake, sender) = FileIntake::new(Wake::new({
@@ -933,6 +943,7 @@ fn main() -> eframe::Result {
         let shell = ShellInfo::current().backend(if x11 { Backend::X11 } else { Backend::from_env() });
         let mut spec = InstallSpec::new(shell, Arc::new(SystemWindows))
             .app_id(wordcraft_ui_egui::os_window::app_id())
+            .frame(frame_decision)
             .system(SystemReader::start(wake))
             .clipboard(Clipboard::new(SystemClipboard::new().decoder(decode_png)))
             .placement(placement);
@@ -978,9 +989,9 @@ fn main() -> eframe::Result {
         if std::env::var("WORDCRAFT_FILE_DIALOG").is_ok_and(|v| v.trim().eq_ignore_ascii_case("builtin")) {
             app = app.with_fallback_chooser(true);
         }
-        // Upstream ArtCraft auto-update checks are disabled in WordStrike.
+        // Upstream ArtCraft auto-update checks remain disabled via `updates_ui::Runtime::default()`.
+        // Avoid `app.disable_self_update()` here: that installs the Linux AppImage refusal message.
         let _ = (nightly, updates_unsafe);
-        app.disable_self_update();
         // Language packs from the suite's font store; an Install click is the person's own.
         // Nightly keeps its own store in the profile, so a pack installed there is not a
         // change to the stable apps' shared fonts.

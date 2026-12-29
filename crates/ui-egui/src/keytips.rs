@@ -257,7 +257,6 @@ fn controls(tab: &str) -> Vec<Control> {
             c("Find", "edit.find"),
             d("Replace", "replace"),
             m("Select", "select.all"),
-            c("Dictate", "tools.dictate"),
             c("Editor", "review.spelling"),
         ],
         "Insert" => vec![
@@ -296,7 +295,6 @@ fn controls(tab: &str) -> Vec<Control> {
             c("Highlighter", "draw.highlighter"),
             m("Add Pen", "draw.addPen"),
             c("Ink to Shape", "draw.inkToShape"),
-            c("Ink to Math", "draw.inkToMath"),
             c("Drawing Canvas", "insert.canvas"),
             c("Ink Replay", "draw.replay"),
         ],
@@ -305,7 +303,6 @@ fn controls(tab: &str) -> Vec<Control> {
             m("Theme Colors", "design.themeColors"),
             m("Theme Fonts", "design.themeFonts"),
             m("Paragraph Spacing", "design.paragraphSpacing"),
-            c("Effects", "design.effects"),
             d("Set as Default", "designSetDefault"),
             m("Watermark", "design.watermark"),
             m("Page Color", "design.pageColor"),
@@ -338,7 +335,6 @@ fn controls(tab: &str) -> Vec<Control> {
             c("Insert Endnote", "references.endnote"),
             c("Next Footnote", "references.nextFootnote"),
             c("Show Notes", "references.notes"),
-            c("Researcher", "references.researcher"),
             c("Insert Citation", "references.citation"),
             c("Manage Sources", "references.sources"),
             m("Citation Style", "references.citationStyle"),
@@ -380,7 +376,6 @@ fn controls(tab: &str) -> Vec<Control> {
             d("Word Count", "wordCount"),
             c("Read Aloud", "review.readAloud"),
             c("Check Accessibility", "file.accessibility"),
-            c("Translate", "review.translate"),
             c("Language", "review.language"),
             c("New Comment", "review.newComment"),
             c("Delete", "review.deleteComment"),
@@ -395,7 +390,6 @@ fn controls(tab: &str) -> Vec<Control> {
             c("Previous", "review.previousChange"),
             c("Next", "review.nextChange"),
             c("Compare", "review.compare"),
-            c("Block Authors", "review.blockAuthors"),
             c("Restrict Editing", "review.restrict"),
             c("Hide Ink", "review.hideInk"),
         ],
@@ -425,7 +419,7 @@ fn controls(tab: &str) -> Vec<Control> {
             c("Full Screen", "view.fullScreen"),
             c("Macros", "tools.macros"),
         ],
-        "Help" => vec![d("Help", "about"), c("Community Discord", "ui.discord"), d("Commands", "commands")],
+        "Help" => vec![d("Help & Shortcuts", "help"), d("About WordStrike", "about"), c("PWDS Website", "ui.discord"), d("Commands", "commands")],
         "Table Design" => {
             vec![m("Shading", "table.shading"), m("Borders", "table.borders"), c("Border Painter", "table.borderPainter")]
         }

@@ -2,9 +2,16 @@ use serde_json::{Value, json};
 
 use crate::WordApp;
 
-/// The commands no search lists: the language-pack commands act on a pack the user picks in
-/// Language settings, so a search hit would run them with nothing to act on.
-pub(crate) const NOT_IN_SEARCH: [&str; 2] = ["proof.installPack", "proof.removePack"];
+/// The commands no search lists: language-pack commands need a pack selected in Language settings,
+/// and offline/no-op/disabled stub commands are excluded so Command Search stays 100% actionable.
+pub(crate) const NOT_IN_SEARCH: [&str; 6] = [
+    "proof.installPack",
+    "proof.removePack",
+    "references.researcher",
+    "design.effects",
+    "ui.checkForUpdates",
+    "help.checkForUpdates",
+];
 
 /// What Search lists before anything is typed: common commands (#819).
 pub(crate) const SEARCH_SUGGESTIONS: [&str; 3] = ["review.spelling", "review.wordCount", "file.print"];

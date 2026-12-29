@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <a href="https://gerbzz.github.io/WordStrike/"><img src="docs/assets/wordstrike-workspace.png" width="100%" alt="WordStrike native ribbon workspace showing Quarterly Field Notes, Styles gallery, rulers, and an embedded blue bar chart" /></a>
+  <a href="https://gerbzz.github.io/WordStrike/"><img src="docs/assets/wordstrike-workspace.png" width="100%" alt="WordStrike native ribbon workspace showing The Open Studio Handbook, Styles gallery, rulers, and structured tables" /></a>
 </p>
 
 <p align="center">
@@ -47,14 +47,14 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/assets/wordstrike-editor-client.png"><img src="docs/assets/wordstrike-editor-client.png" width="100%" alt="WordStrike native client capture showing the ribbon, Aptos Display typography tools, page canvas, and Focus mode status bar" /></a>
-      <br/><strong>Native ribbon &amp; page canvas</strong><br/>
+      <a href="docs/assets/wordstrike-editor-client.png"><img src="docs/assets/wordstrike-editor-client.png" width="100%" alt="WordStrike Midnight Obsidian dark theme desktop window showing the integrated title bar, ribbon, Inter typography tools, Styles gallery, and page canvas" /></a>
+      <br/><strong>Midnight Obsidian dark mode &amp; canvas</strong><br/>
       Swappable <code>egui</code> / <code>eframe</code> front end backed by pure-Rust shaping (<code>harfrust</code> / <code>skrifa</code>), pagination, and <code>vello_cpu</code> rendering.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/assets/wordstrike-windows-frame.png"><img src="docs/assets/wordstrike-windows-frame.png" width="100%" alt="Full Windows frame of WordStrike showing the native title bar caption icon, ribbon, and Quarterly Field Notes sample" /></a>
-      <br/><strong>Native Windows desktop shell</strong><br/>
-      Compiled as <code>wordstrike.exe</code> with embedded 7-size Windows PE icon resources, clean window chrome, and isolated app identity.
+      <a href="docs/assets/wordstrike-windows-frame.png"><img src="docs/assets/wordstrike-windows-frame.png" width="100%" alt="WordStrike Editorial Alabaster light theme desktop window showing the integrated single-bar title bar, ribbon, and sample document" /></a>
+      <br/><strong>Integrated Windows desktop shell</strong><br/>
+      Compiled as <code>wordstrike.exe</code> with embedded 7-size Windows PE icon resources, integrated single-bar Windows chrome, and isolated app identity.
     </td>
   </tr>
 </table>
@@ -100,8 +100,10 @@ cargo metadata --no-deps --format-version 1
 $env:WORDCRAFT_REQUIRE_WINRES = '1'
 cargo build --release --locked --target x86_64-pc-windows-msvc -p wordcraft --bin wordstrike
 
-# Run targeted engine, UI, and legacy persistence checks
-cargo test --locked -p wordcraft-engine --test legacy_import --test safe_save
+# Run targeted engine, UI, E2E smoke, and legacy persistence checks
+cargo test --locked -p wordcraft-engine --test legacy_import
+cargo test --locked -p wordcraft-engine --lib safe_save
+cargo test --locked -p wordcraft-ui-egui --test e2e_smoke
 cargo test --locked -p wordcraft-ui-egui --lib legacy_import
 cargo test --locked -p wordcraft-ui-egui --lib save_changes_waits_for_the_save_as_answer
 cargo test --locked --manifest-path legacy/wordstrike/Cargo.toml

@@ -116,12 +116,12 @@ fn about_info_for(identity: crate::os_window::LaunchIdentity, commit: Option<&st
     }
     AboutInfo::new(name, blurb, version)
         .links([
-            AboutLink::new("prowebdevsolutions.com".to_string(), "https://prowebdevsolutions.com"),
-            AboutLink::new("Source code: github.com/Gerbzz/WordStrike".to_string(), "https://github.com/Gerbzz/WordStrike"),
-            AboutLink::new("Upstream base: github.com/storytold/wordcraft".to_string(), "https://github.com/storytold/wordcraft"),
+            AboutLink::new(tl!("prowebdevsolutions.com").to_string(), "https://prowebdevsolutions.com"),
+            AboutLink::new(tl!("Source code: github.com/Gerbzz/WordStrike").to_string(), "https://github.com/Gerbzz/WordStrike"),
+            AboutLink::new(tl!("Upstream base: github.com/storytold/wordcraft").to_string(), "https://github.com/storytold/wordcraft"),
         ])
         .built_with(
-            "Based on WordCraft (MIT OR Apache-2.0, Copyright (c) 2026 ArtCraft Team and contributors). WordStrike adaptation by PWDS.".to_string(),
+            tl!("Based on WordCraft (MIT OR Apache-2.0, Copyright (c) 2026 ArtCraft Team and contributors). WordStrike adaptation by PWDS.").to_string(),
         )
 }
 

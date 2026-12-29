@@ -181,11 +181,11 @@ fn system_install_steps() -> &'static str {
     if cfg!(target_arch = "wasm32") {
         ""
     } else if cfg!(target_os = "windows") {
-        tl!("Or install it for every app: select the font files, right-click and choose Install, then restart WordCraft.")
+        tl!("Or install it for every app: select the font files, right-click and choose Install, then restart WordStrike.")
     } else if cfg!(target_os = "macos") {
-        tl!("Or install it for every app: double-click each font file and choose Install in Font Book, then restart WordCraft.")
+        tl!("Or install it for every app: double-click each font file and choose Install in Font Book, then restart WordStrike.")
     } else {
-        tl!("Or install it for every app: copy the font files to the .local/share/fonts folder in your home folder, then restart WordCraft.")
+        tl!("Or install it for every app: copy the font files to the .local/share/fonts folder in your home folder, then restart WordStrike.")
     }
 }
 
@@ -316,7 +316,7 @@ impl StackDialog for FontBox {
                 Text::new(tl!("Fonts come with licence terms. Read the publisher's terms on the download page: following them is up to you."))
                     .shade(Shade::Faint)
                     .show(ui);
-                Text::new(tl!("Then add it to WordCraft")).show(ui);
+                Text::new(tl!("Then add it to WordStrike")).show(ui);
                 Line::new().show(ui, |ui, _| {
                     Badge::count(1).show(ui);
                     Text::new(tl!("Download the font. If it comes as a .zip file, unpack it.")).show(ui);

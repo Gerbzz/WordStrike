@@ -87,6 +87,12 @@ jobs:
       - name: Test Save Changes UI guard
         run: cargo test --locked -p wordcraft-ui-egui --lib save_changes_waits_for_the_save_as_answer
 
+      - name: Run headless UI E2E smoke suite (narrow ribbon, themes, dead-control guard, round-trips)
+        run: cargo test --locked -p wordcraft-ui-egui --test e2e_smoke
+
+      - name: Run live desktop E2E smoke flow (edit, save, reopen, PDF export, Help dialog)
+        run: ./tests/e2e-smoke.ps1 -Executable ./target/debug/wordstrike.exe
+
   legacy-persistence:
     if: github.repository == 'Gerbzz/WordStrike'
     strategy:

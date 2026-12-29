@@ -260,7 +260,25 @@ impl From<Animations> for String {
     }
 }
 
-// owed by ribbon batch 2 (S-L348): the base items, until their readers port. Local items above shadow them.
-mod legacy;
-#[allow(unused_imports)]
-pub use legacy::*;
+mod palette;
+pub use palette::wordstrike_theme;
+
+/// Semibold proportional font at `size` points (used by drawn icon glyphs).
+pub fn semibold(size: f32) -> egui::FontId {
+    egui::FontId::new(size, egui::FontFamily::Name("semibold".into()))
+}
+
+/// Regular proportional font at `size` points.
+pub fn regular(size: f32) -> egui::FontId {
+    egui::FontId::proportional(size)
+}
+
+/// Gives egui's dark style a lighter light-on-dark text gamma curve on Linux and BSDs (#7841).
+pub fn set_dark_text_curve(ctx: &egui::Context) {
+    const DARK_TEXT_GAMMA: f32 = 0.8;
+    if cfg!(all(unix, not(target_os = "macos"))) {
+        ctx.style_mut_of(egui::Theme::Dark, |s| {
+            s.visuals.text_options.color_transfer_function = egui::epaint::FontColorTransferFunction::Gamma(DARK_TEXT_GAMMA);
+        });
+    }
+}

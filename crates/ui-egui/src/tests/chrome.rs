@@ -8,10 +8,8 @@ use craft::print::ui::Feedback;
 
 /// The title bar's search field.
 const SEARCH_NAME: &str = "Search commands and help";
-/// The title bar's community button.
-const DISCORD_TITLE_NAME: &str = "Discord";
-/// The community link of the File page's menu.
-const DISCORD_LINK_NAME: &str = "Discord community";
+/// The PWDS website link of the File page's menu.
+const PWDS_LINK_NAME: &str = "PWDS Website";
 
 /// What a job of the test spooler does when it runs.
 #[derive(Clone)]
@@ -354,10 +352,10 @@ fn the_community_button_off_hides_the_backstage_discord_link_too() {
         a.ui.show_discord = show;
         let mut h = harness(a);
         h.run_steps(2);
-        assert_eq!(h.query_by_label(DISCORD_TITLE_NAME).is_some(), show, "show {show}: the title bar's community button follows the setting");
+        assert!(h.query_by_label("Discord").is_none(), "show {show}: title bar never renders a Discord pill");
         h.state_mut().run("ui.backstage", json!({"value": true})).unwrap();
         h.run_steps(2);
-        assert_eq!(h.query_by_label(DISCORD_LINK_NAME).is_some(), show, "show {show}: the File page's link honors the same setting");
+        assert_eq!(h.query_by_label(PWDS_LINK_NAME).is_some(), show, "show {show}: the File page's PWDS link honors the setting");
     }
 }
 
@@ -468,16 +466,11 @@ fn empty_window_offers_ways_to_make_or_open_a_document() {
     assert!(h.query_by_label("No document is open. Create a document or open one first.").is_some(), "the page area says what to do");
     assert!(h.query_by_role_and_label(Role::Button, "Blank document").is_some(), "Blank document is offered");
     assert!(h.query_by_role_and_label(Role::Button, "Browse…").is_some(), "Browse… is offered");
-    // Home in the page area (the ribbon's Home tab shares the label but sits above it) goes
-    // back to the Start screen and creates no document.
-    let home = h
-        .get_all_by_role_and_label(Role::Button, "Home")
-        .max_by(|a, b| a.rect().top().total_cmp(&b.rect().top()))
-        .expect("a Home button in the page area");
-    home.click();
+    // Back to Start in the page area returns to the Start screen without colliding with the Home tab.
+    h.get_by_role_and_label(Role::Button, "Back to Start").click();
     h.run_steps(4);
-    assert!(h.state().ui.backstage && h.state().ui.backstage_page == "home", "Home reaches the Start screen");
-    assert!(!h.state().has_document(), "Home alone makes no document");
+    assert!(h.state().ui.backstage && h.state().ui.backstage_page == "home", "Back to Start reaches the Start screen");
+    assert!(!h.state().has_document(), "Back to Start alone makes no document");
     h.key_press(egui::Key::Escape);
     h.run_steps(4);
     // Blank document makes one, ready for typing, and the empty state is gone.

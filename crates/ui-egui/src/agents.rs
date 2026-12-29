@@ -231,7 +231,7 @@ fn only_revoked(current: &Integrations, next: &Integrations) -> Integrations {
 fn consent_rows(on: &mut bool, ui: &mut egui::Ui, status: &AgentLinkStatus) {
     let saved = *on;
     Checkbox::new(Bind::bound(on)).label(Label::from(tl!("Let AI agents use this window"))).show(ui);
-    Text::new(tl!("AI apps on this computer connect through `wordcraft-cli mcp` given WordCraft's agent folders as its roots (Documents/ArtCraft/Agents/WordCraft, unless WordCraft's settings file names others), and open and save files only there."))
+    Text::new(tl!("AI apps on this computer connect through the WordStrike MCP bridge using your configured agent folders as their roots, and open and save files only there."))
         .shade(Shade::Muted)
         .show(ui);
     if !saved {
@@ -241,7 +241,7 @@ fn consent_rows(on: &mut bool, ui: &mut egui::Ui, status: &AgentLinkStatus) {
     if status.launch_flags {
         Text::new(words.managed.clone()).shade(Shade::Muted).show(ui);
     } else if let Some(problem) = &status.problem {
-        Notice::new(Tone::Bad, Label::from(words.problem(problem, AGENT_APP_NAME))).layout(NoticeLayout::Inline).show(ui);
+        Notice::new(Tone::Bad, Label::from(words.problem(problem, "WordStrike"))).layout(NoticeLayout::Inline).show(ui);
     } else if let Some(port) = status.port {
         Text::new(words.listening.fill(&[("port", &port.to_string())])).show(ui);
     }

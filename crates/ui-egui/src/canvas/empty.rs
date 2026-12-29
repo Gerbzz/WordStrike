@@ -30,9 +30,8 @@ pub(crate) fn empty_state(app: &mut WordApp, ui: &mut Ui) {
             let _ = app.run("ui.openFileDialog", json!({}));
         }
         ui.add_space(8.0);
-        // A ghost button, so it reads as a link beside the two actions; the ribbon's Home tab
-        // is a button above it, so the test takes the lower one with the label.
-        if clicked(&Button::new(tl!("Home")).variant(Variant::GHOST).id_salt("empty-home").show(ui)) {
+        // A ghost button returning to the Start screen without colliding with the ribbon's "Home" tab.
+        if clicked(&Button::new(tl!("Back to Start")).variant(Variant::GHOST).id_salt("empty-home").show(ui)) {
             let _ = app.run("ui.backstage", json!({"value": true, "page": "home"}));
         }
     });

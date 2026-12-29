@@ -43,9 +43,9 @@ const SHAPE_COLUMNS: usize = 5;
 const WORDART_COLUMNS: usize = 4;
 /// Style sets shown in the Design tab's gallery, in order.
 const STYLE_SETS: [&str; 7] = ["default", "basic", "lines", "shaded", "casual", "centered", "minimalist"];
-/// Width of the rendered style sample in page points, the same class as the snippet sizes beside it: the
-/// first letters of the sample. The tile scales the picture into its own extent.
-const STYLE_TILE_W: f32 = 68.0;
+/// Width of the rendered style sample in page points: generous enough that Normal, Heading 1,
+/// Heading 2, and Title samples display complete letterforms without slicing glyphs at the edge.
+const STYLE_TILE_W: f32 = 76.0;
 
 /// The interface mode, read once per gallery.
 fn interface_mode(ui: &Ui) -> Mode {
@@ -74,10 +74,44 @@ fn crop_left(img: &ColorImage, width: usize) -> ColorImage {
     ColorImage::new([keep, h], pixels)
 }
 
-/// A Styles gallery tile: the sample letters in style `id`, the first line starting at the tile's edge.
-pub(crate) fn style_tile_image(doc: &Document, id: &str, ppp: f32, dark_page: bool, dark: bool) -> ColorImage {
+/// Rightmost column (in pixels) containing ink distinct from the tile's paper background.
+fn rightmost_ink_column(img: &ColorImage, paper: Color32) -> Option<usize> {
+    let [w, h] = img.size;
+    let [pr, pg, pb, _] = paper.to_srgba_unmultiplied();
+    let is_ink = |px: Color32| {
+        let [r, g, b, a] = px.to_srgba_unmultiplied();
+        a > 0 && (r.abs_diff(pr) > 10 || g.abs_diff(pg) > 10 || b.abs_diff(pb) > 10)
+    };
+    (0..w).rev().find(|&x| (0..h).any(|y| img.pixels.get(y * w + x).is_some_and(|&px| is_ink(px))))
+}
+
+/// Smoothly blends the rightmost `fade_px` columns into opaque `paper` if an extreme custom style
+/// still reaches the tile's right edge, preventing harsh mid-glyph clipping while keeping alpha 255.
+fn fade_right_edge(img: &mut ColorImage, paper: Color32, fade_px: usize) {
+    let [w, h] = img.size;
+    let fade = fade_px.min(w / 3);
+    if fade == 0 {
+        return;
+    }
+    let start = w.saturating_sub(fade);
+    let [pr, pg, pb, _] = paper.to_srgba_unmultiplied();
+    for y in 0..h {
+        for x in start..w {
+            let t = ((x - start + 1) as f32 / fade as f32).clamp(0.0, 1.0);
+            if let Some(px) = img.pixels.get_mut(y * w + x) {
+                let [r, g, b, _] = px.to_srgba_unmultiplied();
+                let mix = |a: u8, b: u8| (f32::from(a) * (1.0 - t) + f32::from(b) * t).round().clamp(0.0, 255.0) as u8;
+                *px = Color32::from_rgba_unmultiplied(mix(r, pr), mix(g, pg), mix(b, pb), 255);
+            }
+        }
+    }
+}
+
+/// Builds a style preview paragraph for `id` with optional font-size override to fit the tile.
+fn style_preview_paragraph(doc: &Document, id: &str, size_override: Option<f32>) -> Paragraph {
+    let chr = CharProps { size: size_override, ..CharProps::default() };
     // Sample letters in the interface's script (`АаБбВвГг` in Russian).
-    let mut p = Paragraph::with_text(tl!("AaBbCcDd"), CharProps::default()).styled(id);
+    let mut p = Paragraph::with_text(tl!("AaBbCcDd"), chr).styled(id);
     p.props.space_before = Some(0.0);
     p.props.align = Some(wordcraft_doc::Align::Left);
     // Keep hanging indents (bullets) but start the first line at the tile's left edge.
@@ -85,8 +119,36 @@ pub(crate) fn style_tile_image(doc: &Document, id: &str, ppp: f32, dark_page: bo
     p.props.indent_left = Some(if first.is_finite() { (-first).max(0.0) } else { 0.0 });
     p.props.borders = None;
     p.props.shading = None;
-    let Some(img) = style_snippet(doc, p, 220.0, 30.0, ppp, 1.0, dark_page) else { return blank_image() };
-    let mut img = crop_left(&img, (STYLE_TILE_W * ppp).round().max(1.0) as usize);
+    p
+}
+
+/// A Styles gallery tile: the sample letters in style `id`, fitted cleanly inside the tile without
+/// slicing glyphs mid-character while preserving relative hierarchy across Normal, Headings, and Title.
+pub(crate) fn style_tile_image(doc: &Document, id: &str, ppp: f32, dark_page: bool, dark: bool) -> ColorImage {
+    let target_px = (STYLE_TILE_W * ppp).round().max(1.0) as usize;
+    let margin_px = (3.0 * ppp).round().max(2.0) as usize;
+    let p = style_preview_paragraph(doc, id, None);
+    let Some(mut full) = style_snippet(doc, p, 220.0, 32.0, ppp, 1.0, dark_page) else { return blank_image() };
+    let paper = full.pixels.last().copied().unwrap_or(Color32::WHITE);
+    // If large display styles (Title, Heading 1, Heading 2) extend past the tile edge, scale their
+    // preview font down proportionally so all glyphs fit cleanly with right breathing room.
+    if let Some(ink_right) = rightmost_ink_column(&full, paper)
+        && ink_right + margin_px >= target_px
+    {
+        let resolved_pt = doc.styles.resolve_char(Some(id), &CharProps::default()).size;
+        let usable = target_px.saturating_sub(margin_px).max(1) as f32;
+        let ratio = (usable / (ink_right.max(1) as f32)).clamp(0.45, 0.96);
+        let fitted_pt = (resolved_pt * ratio).max(9.5);
+        let fitted_p = style_preview_paragraph(doc, id, Some(fitted_pt));
+        if let Some(rerendered) = style_snippet(doc, fitted_p, 220.0, 32.0, ppp, 1.0, dark_page) {
+            full = rerendered;
+        }
+    }
+    let clipped = rightmost_ink_column(&full, paper).is_some_and(|r| r + 2 >= target_px);
+    let mut img = crop_left(&full, target_px);
+    if clipped {
+        fade_right_edge(&mut img, paper, (10.0 * ppp).round().max(6.0) as usize);
+    }
     if dark && !dark_page {
         dim(&mut img);
     }
@@ -162,7 +224,7 @@ pub(crate) fn styles(ui: &mut Ui, app: &mut WordApp, current: Option<&str>) {
         Gallery::new(tl!("Styles"), &items, Some(&current))
             .tiles(6, 3)
             .thumb(ThumbSize::Large)
-            .aspect(ThumbAspect::new(17, 12))
+            .aspect(ThumbAspect::new(19, 12))
             .caption(CaptionPlace::Below)
             .framed()
             .more(GalleryMore::Command(CommandRef::with_params("view.stylesPane", json!({"value": true}))))

@@ -17,7 +17,7 @@ fn asset_hash(bytes: &[u8]) -> String {
 
 #[test]
 fn rich_blocks_page_setup_and_image_import_without_changing_source() {
-    let picture = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../fixtures/wordstrike/blue-chart.png");
+    let picture = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/wordstrike/blue-chart.png");
     let png = std::fs::read(picture).unwrap();
     let source = scratch("source").with_extension("wstrike");
     let target = scratch("converted").with_extension("docx");

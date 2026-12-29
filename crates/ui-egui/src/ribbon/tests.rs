@@ -594,18 +594,22 @@ fn language_names_resolve_aliases_and_tags() {
     assert!(c.extra.is_some() && !c.listed.contains(&true));
 }
 
-/// #1110: the strip's drawn buttons have names for screen readers: Share, and the "»" that
+/// #1110: the strip's drawn buttons have names for screen readers: Export, and the "»" that
 /// holds the tabs that don't fit ("More tabs", not a glyph).
 #[test]
 fn the_tab_strip_buttons_have_names() {
     let app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Text")), crate::Services::default());
-    let mut h = app_harness(app, vec2(760.0, 700.0));
-    h.get_by_role_and_label(egui::accesskit::Role::Button, tl!("Share"));
+    let mut h = app_harness(app, vec2(660.0, 700.0));
+    h.get_by_role_and_label(egui::accesskit::Role::Button, tl!("Export"));
     let more = h.get_by_role_and_label(egui::accesskit::Role::Button, tl!("More tabs"));
     more.click();
     crate::test_harness::frames(&mut h, 2);
-    // The menu lists a tab that didn't fit (View is among the last on a narrow strip).
-    assert!(h.query(By::new().role(egui::accesskit::Role::MenuItem).label(tl!("View"))).is_some(), "the » menu lists the tabs left out");
+    // The menu lists a tab that didn't fit (View or Help is among the last on a narrow strip).
+    assert!(
+        h.query(By::new().role(egui::accesskit::Role::MenuItem).label(tl!("View"))).is_some()
+            || h.query(By::new().role(egui::accesskit::Role::MenuItem).label(tl!("Help"))).is_some(),
+        "the » menu lists the tabs left out"
+    );
 }
 
 /// Each contextual tab shows on the tab strip while its object is selected and leaves with the
@@ -1787,7 +1791,8 @@ fn home_small_buttons_are_at_least_24_points_square() {
 fn bullets_dropdown_renders_compact_bullet_tiles() {
     use egui::accesskit::Role;
 
-    let app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Sample")), crate::Services::default());
+    let mut app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Sample")), crate::Services::default());
+    app.font_catalog = Some(crate::test_harness::fixed_catalog());
     let mut h = tab_harness(app, "Home");
     h.ctx.set_missing_glyph_policy(egui::MissingGlyphPolicy::Tofu);
 
@@ -1833,8 +1838,9 @@ fn the_bullet_and_symbol_menus_draw_their_symbols_without_optional_or_installed_
     }
 }
 
-/// #7310: unimplemented stub ribbon buttons (Dictate, Ink to Math, Translate, Block Authors)
-/// resolve disabled in the ribbon UI and are known to the command catalog without warnings.
+/// Zero dead/stub ribbon controls: unimplemented stub commands (Dictate, Ink to Math, Translate,
+/// Block Authors, Researcher, Effects, Check for Updates) are absent from the visible ribbon UI
+/// while remaining registered in the engine catalog for backwards script compatibility.
 #[test]
 fn unimplemented_stub_ribbon_buttons_are_disabled() {
     use egui::accesskit::Role;
@@ -1842,22 +1848,26 @@ fn unimplemented_stub_ribbon_buttons_are_disabled() {
     let cases = [
         ("Home", "Dictate", "tools.dictate"),
         ("Draw", "Ink to Math", "draw.inkToMath"),
+        ("Design", "Effects", "design.effects"),
+        ("References", "Researcher", "references.researcher"),
         ("Review", "Translate", "review.translate"),
         ("Review", "Block Authors", "review.blockAuthors"),
+        ("Help", "Check for Updates…", "ui.checkForUpdates"),
     ];
 
-    for (tab, expected_label, id) in cases {
+    for (tab, removed_label, id) in cases {
         let app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Text")), crate::Services::default());
         let h = tab_harness(app, tab);
 
-        let keymap = craft::ui::runtime::commands::keymap(&h.ctx).expect("command board has a keymap");
-        assert!(keymap.catalog().iter().any(|def| def.command.id == id), "{tab}: stub command {id} should be registered in the app catalog");
+        if !id.starts_with("ui.") {
+            let keymap = craft::ui::runtime::commands::keymap(&h.ctx).expect("command board has a keymap");
+            assert!(keymap.catalog().iter().any(|def| def.command.id == id), "{tab}: command {id} stays in the app catalog");
+        }
 
         let button = h
             .query_all(By::new().role(Role::Button))
-            .find(|n| n.accesskit_node().label().is_some_and(|l| l.split_whitespace().collect::<Vec<_>>().join(" ") == expected_label))
-            .unwrap_or_else(|| panic!("{tab}: ribbon button '{expected_label}' should exist"));
-        assert!(button.accesskit_node().is_disabled(), "{tab}: stub button {:?} ({id}) must be disabled", button.accesskit_node().label());
+            .find(|n| n.accesskit_node().label().is_some_and(|l| l.split_whitespace().collect::<Vec<_>>().join(" ") == removed_label));
+        assert!(button.is_none(), "{tab}: dead/stub ribbon button '{removed_label}' ({id}) must not be rendered");
     }
 }
 
@@ -2322,7 +2332,8 @@ fn alignment_buttons_keep_left_on_left_in_a_right_to_left_interface() {
 fn a_combo_field_reached_with_tab_shows_its_hint_after_a_delay() {
     use egui::accesskit::Role;
 
-    let app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Sample")), crate::Services::default());
+    let mut app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Sample")), crate::Services::default());
+    app.font_catalog = Some(crate::test_harness::fixed_catalog());
     let mut h = tab_harness(app, "Home");
 
     // Focus the Font box right before Font Size, then Tab onto Font Size.

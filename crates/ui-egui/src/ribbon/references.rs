@@ -73,13 +73,6 @@ pub(super) fn references(row: &mut RibbonRow<'_>, app: &mut WordApp) {
             }
         });
     });
-    row.group(RibbonGroup::new("Research", crate::tl!("Research"), IconId::new("researcher").into()), |ui| {
-        Button::command(CommandRef::with_params("references.researcher", json!({})))
-            .label(crate::tl!("Researcher"))
-            .icon(IconId::new("researcher"))
-            .arrangement(Arrangement::Stacked)
-            .show(ui);
-    });
     row.group(RibbonGroup::new("Citations & Bibliography", crate::tl!("Citations & Bibliography"), crate::icons::spec("citation")), |ui| {
         // The document's sources to cite, then a new one (Create Source, #402).
         menu_button(
@@ -193,20 +186,6 @@ pub(super) fn zotero(row: &mut RibbonRow<'_>, _app: &mut WordApp) {
             .arrangement(Arrangement::Stacked)
             .show(ui);
     };
-    row.group(RibbonGroup::new("Provider", crate::tl!("Provider"), crate::icons::spec("citation")), |ui| {
-        menu_button(
-            ui,
-            Button::new(crate::tl!("Provider")).icon(crate::icons::spec("citation")).tooltip(crate::tl!("Citation Provider")),
-            crate::tl!("Citation Provider"),
-            Some("ui.citations.provider"),
-            |ui, _| {
-                MenuItem::command(CommandRef::with_params("ui.citations.provider", json!({"value": "zotero"})))
-                    .label(crate::tl!("Zotero"))
-                    .radio_mark(true)
-                    .show(ui);
-            },
-        );
-    });
     row.group(RibbonGroup::new("Citations", crate::tl!("Citations"), crate::icons::spec("citation")), |ui| {
         big(ui, "citation", "Add/Edit\nCitation", "ui.zotero.addEditCitation");
         big(ui, "addNote", "Add\nNote", "ui.zotero.addNote");

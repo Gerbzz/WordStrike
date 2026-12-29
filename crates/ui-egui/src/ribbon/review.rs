@@ -41,11 +41,6 @@ pub(super) fn review(row: &mut RibbonRow<'_>, app: &mut WordApp) {
             .show(ui);
     });
     row.group(RibbonGroup::new("review.language", tl!("Language").to_string(), crate::icons::spec("language")), |ui| {
-        Button::command(CommandRef::new("review.translate"))
-            .label(tl!("Translate").to_string())
-            .icon(crate::icons::spec("translate"))
-            .arrangement(Arrangement::Stacked)
-            .show(ui);
         let face = Button::new(tl!("Language").to_string()).icon(crate::icons::spec("language")).arrangement(Arrangement::Stacked);
         menu_button(ui, face, tl!("Language").to_string(), None, |ui, _| language_menu(ui, app));
     });
@@ -175,11 +170,6 @@ pub(super) fn review(row: &mut RibbonRow<'_>, app: &mut WordApp) {
             .show(ui);
     });
     row.group(RibbonGroup::new("review.protect", tl!("Protect").to_string(), IconId::new("restrict").into()), |ui| {
-        Button::command(CommandRef::new("review.blockAuthors"))
-            .label(tl!("Block\nAuthors").to_string())
-            .icon(IconId::new("blockAuthors"))
-            .arrangement(Arrangement::Stacked)
-            .show(ui);
         Button::command(CommandRef::new("review.restrict"))
             .label(tl!("Restrict\nEditing").to_string())
             .icon(IconId::new("restrict"))
@@ -229,19 +219,22 @@ pub(super) fn developer(row: &mut RibbonRow<'_>, app: &mut WordApp) {
 /// The Help tab.
 pub(super) fn help(row: &mut RibbonRow<'_>, _app: &mut WordApp) {
     row.group(RibbonGroup::new("help.help", tl!("Help").to_string(), crate::icons::spec("help")), |ui| {
-        Button::command(CommandRef::with_params("ui.dialog", json!({"name": "about"})))
-            .label(tl!("Help").to_string())
+        Button::command(CommandRef::with_params("ui.dialog", json!({"name": "help"})))
+            .label(tl!("Help &\nShortcuts").to_string())
+            .tooltip(tl!("Quick start guide and essential keyboard shortcuts").to_string())
             .icon(crate::icons::spec("help"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
-        Button::command(CommandRef::new("ui.checkForUpdates"))
-            .label(tl!("Check for\nUpdates…").to_string())
-            .icon(IconId::new("update"))
+        Button::command(CommandRef::with_params("ui.dialog", json!({"name": "about"})))
+            .label(tl!("About\nWordStrike").to_string())
+            .tooltip(tl!("Version, contributors, and licenses").to_string())
+            .icon(IconId::new("wordcraft.info"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
         Button::command(CommandRef::new("ui.discord"))
-            .label(tl!("Community\nDiscord").to_string())
-            .icon(IconId::new("discord"))
+            .label(tl!("PWDS\nWebsite").to_string())
+            .tooltip(tl!("Visit the PWDS website").to_string())
+            .icon(IconId::new("webLayout"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });

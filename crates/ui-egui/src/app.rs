@@ -233,6 +233,7 @@ impl WordApp {
         #[cfg(target_arch = "wasm32")]
         let point = self.ui.scroll_speed.wheel_factor();
         let mut env = RootEnv::new()
+            .library_theme(crate::theme::wordstrike_theme())
             .scale(self.ui.interface_size.scale(self.native_scale, self.auto_scale_limit))
             .direction(direction)
             .mode(self.ui.theme.mode())

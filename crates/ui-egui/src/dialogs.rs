@@ -16,6 +16,7 @@ mod find;
 mod find_replace;
 mod font;
 mod forms;
+mod help;
 pub(crate) mod host;
 mod link;
 mod macros;
@@ -51,6 +52,7 @@ pub fn open(app: &mut WordApp, name: &str, params: &Value) -> Option<DialogId> {
 fn route(app: &mut WordApp, name: &str, params: &Value, parent: Option<DialogId>) -> Option<DialogId> {
     match name {
         "about" => host::open_about(app, AboutTab::About),
+        "help" => help::open(app, name, params, parent),
         "contributors" => host::open_about(app, AboutTab::Contributors),
         "models" => host::open_about(app, AboutTab::Models),
         "languageData" => host::open_about(app, AboutTab::App(0)),
