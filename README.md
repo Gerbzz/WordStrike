@@ -1,76 +1,123 @@
 <p align="center">
-  <img src="assets/branding/WordStrike.png" alt="WordStrike v2 instant-recognition logo" width="160" height="160">
+  <a href="https://gerbzz.github.io/WordStrike/"><strong>WordStrike website</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/Gerbzz/WordStrike/releases/latest">Windows download</a>
+  &nbsp; · &nbsp; <a href="https://gerbzz.github.io/WordStrike/#ch-timeline">Gallery</a>
+</p>
+
+<p align="center">
+  <a href="https://gerbzz.github.io/WordStrike/"><img src="assets/branding/WordStrike.png" alt="WordStrike v2 instant-recognition logo" width="144" height="144" /></a>
 </p>
 
 <h1 align="center">WordStrike</h1>
 
 <p align="center">
   <a href="https://prowebdevsolutions.com"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/PWDS-logo-orange.svg">
-    <img src="assets/branding/PWDS-logo.png" alt="PWDS company logo" width="120">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/PWDS-logo-orange.svg" />
+    <img src="assets/branding/PWDS-logo.png" alt="ProWebDevSolutions" width="116" />
   </picture></a>
 </p>
 
-<p align="center"><strong>Give every page a purpose.</strong></p>
+<p align="center">
+  <strong>Give every page a purpose. Native Rust word processing for Windows with rich layout, DOCX and tagged PDF export, Zotero citations, and local-first storage.</strong>
+</p>
 
-WordStrike is a Windows-first document editor for structured text, images, and page layout. This repository preserves the original editable `.wstrike` prototype and adds a native foundation for rich text, DOCX, PDF, proofing, and a ribbon-style desktop interface, with an explicit import path between them.
+<p align="center">
+  Native Rust &nbsp; · &nbsp; Windows x64 &nbsp; · &nbsp; <a href="LICENSE-MIT">MIT</a> / <a href="LICENSE-APACHE">Apache-2.0</a> foundation &nbsp; · &nbsp; <a href="https://github.com/Gerbzz/WordStrike/actions/workflows/release-windows.yml">Windows builds</a> &nbsp; · &nbsp; <a href="ADAPTATION.md">Adaptation &amp; notices</a>
+</p>
 
-## Rust direction and migration status
+<p align="center">
+  <a href="https://gerbzz.github.io/WordStrike/"><img src="docs/assets/wordstrike-workspace.png" width="100%" alt="WordStrike native ribbon workspace showing Quarterly Field Notes, Styles gallery, rulers, and an embedded blue bar chart" /></a>
+</p>
 
-- **Target:** Adapt and extend the existing Rust WordCraft foundation into WordStrike; this is not a from-scratch rewrite of an already-Rust document engine.
-- **Current implementation:** Published `main` contains the Rust native document/layout/DOCX/PDF/editor graph in [`native/wordstrike`](native/wordstrike/), alongside the original Rust prototype in [`apps/wordstrike`](apps/wordstrike/) and its explicit `.wstrike` import path.
-- **Remaining migration:** Consolidate on the WordCraft-based desktop without losing the legacy reader/importer or existing changes. Broad DOCX fidelity, native interaction, accessibility, and clean-machine release packaging remain open; bounded fixes and captures are not full document-product acceptance.
+<p align="center">
+  <img src="docs/assets/wordstrike-overview.svg" alt="Rich Layout, DOCX and PDF workflows, and local-first Offline Rust execution." width="100%" />
+</p>
 
-![WordStrike native editor showing the public Quarterly Field Notes sample, ribbon, page and status bar](assets/screenshots/wordstrike-native-geometric-client.png)
+## Quick start
 
-This untouched client frame was captured from the CI-built native app at source `1c471e9b` on 21 October 2026. The [full Windows window shows the geometric title-bar icon](assets/screenshots/wordstrike-native-geometric-window.png); the client frame above excludes Windows chrome. See [capture hashes and limits](docs/NATIVE_RUNTIME_ACCEPTANCE.md). The [earlier import/save/reopen frame](assets/screenshots/wordstrike-native-current.png) and [older lightweight editor screenshot](assets/screenshots/wordstrike-editor.png) remain archived with their evidence.
+1. Download **`WordStrike-windows-x64.zip`** from the [latest Windows release](https://github.com/Gerbzz/WordStrike/releases/latest), verify its SHA-256 digest against `SHA256SUMS.txt`, extract the archive, and open `wordstrike.exe`.
+2. Author structured documents with ribbon controls, styles, rulers, headers/footers, tables, and bundled SIL OFL fonts (`Inter`, `Source Sans 3`, `Source Serif 4`, `JetBrains Mono`).
+3. Open and convert `.docx`, `.doc`, `.odt`, `.rtf`, `.md`, `.html`, and `.tex` files, or export searchable, tagged PDFs with embedded font subsets.
+4. Import earlier `.wstrike` archives via **File → Open** (`file.importLegacy`). The original `.wstrike` archive remains untouched until you **Save As** to a native document.
 
-<p align="center"><a href="#foundation">Foundation</a> · <a href="#build-and-test">Build and test</a> · <a href="assets/branding">Original artwork</a></p>
+> Settings and recovery files stay local under `%APPDATA%\WordStrike`. Background auto-updaters and OS default-app hijacking are disabled by design.
 
-## Foundation
+## See it on Windows
 
-- `native/wordstrike` contains the complete source graph of the WordCraft document, layout, DOCX, PDF, proofing, command, and egui desktop crates, pinned to upstream commit [`04f6f53`](https://github.com/storytold/wordcraft/commit/04f6f53b8a4d8140c7bb62f949b0a6099a473da1).
-- The desktop target is named `wordstrike`, uses the WordStrike geometric page mark, and exposes the donor's ribbon, page canvas, formatting, review, and document commands. Internal Rust crate names remain unchanged for dependency compatibility. Historical crane artwork remains preserved in the repository.
-- File > Open offers an import picker for the original `.wstrike` archive. `file.importLegacy` converts it into a new unsaved native document, prompting before replacing unsaved work. It maps titles, level 1-2 headings, styled paragraph runs, page setup, page breaks, and bounded, fully decoded PNG/JPEG images with alt text. It refuses lists, invalid image references, unbound object markers, and unsupported heading levels rather than silently dropping them.
-- `apps/wordstrike` remains the original lightweight editor. It keeps its own archive format and can still be built independently.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/wordstrike-editor-client.png"><img src="docs/assets/wordstrike-editor-client.png" width="100%" alt="WordStrike native client capture showing the ribbon, Aptos Display typography tools, page canvas, and Focus mode status bar" /></a>
+      <br/><strong>Native ribbon &amp; page canvas</strong><br/>
+      Swappable <code>egui</code> / <code>eframe</code> front end backed by pure-Rust shaping (<code>harfrust</code> / <code>skrifa</code>), pagination, and <code>vello_cpu</code> rendering.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/wordstrike-windows-frame.png"><img src="docs/assets/wordstrike-windows-frame.png" width="100%" alt="Full Windows frame of WordStrike showing the native title bar caption icon, ribbon, and Quarterly Field Notes sample" /></a>
+      <br/><strong>Native Windows desktop shell</strong><br/>
+      Compiled as <code>wordstrike.exe</code> with embedded 7-size Windows PE icon resources, clean window chrome, and isolated app identity.
+    </td>
+  </tr>
+</table>
 
-## Current status
+Untouched CI runtime captures, hashes, and verification scope are recorded in [NATIVE_RUNTIME_ACCEPTANCE.md](docs/NATIVE_RUNTIME_ACCEPTANCE.md). The archived legacy prototype capture remains documented in [SCREENSHOT_PROVENANCE.md](docs/SCREENSHOT_PROVENANCE.md).
 
-**Native foundation at a source-stage checkpoint.** [CI at source `1c471e9b`](https://github.com/Gerbzz/WordStrike/actions/runs/39669849487) built the desktop editor, passed its existing native tests and all three platform persistence checks, and captured the real Windows window using an isolated copy of the public DOCX sample. Visual review confirmed the geometric caption icon, readable title, ribbon and sample text. The earlier 15 October check separately covered legacy import, DOCX Save As, source preservation and reopen. See [the exact runtime evidence and limits](docs/NATIVE_RUNTIME_ACCEPTANCE.md). No installer or binary release is supplied. Interactive editing, accessibility, and broad file fidelity still need verification.
+## Development
 
-## Files and export
+<details>
+<summary><strong>Workspace guide</strong> · Root Cargo workspace, crates, CLI, and legacy reader</summary>
 
-The lightweight editor uses `.wstrike` as its editable source. Its DOCX import covers a bounded subset; tracked changes and broken image references are refused, and inline styling can flatten. The newer native engine has its own document model and DOCX path. The explicit import command leaves the original `.wstrike` file untouched and requires **Save As** to create a native document. Layout may change during conversion.
+WordStrike adapts the `storytold/wordcraft` Rust workspace (pinned to commit [`18b29644`](https://github.com/storytold/wordcraft/commit/18b29644beb1ee88259e7230d983c4156ef72e71), `v0.22.0`) directly at the repository root, alongside the standalone `.wstrike` archive reader in `legacy/wordstrike`.
 
-## Build and test
+| Package | What it does |
+| --- | --- |
+| [apps/wordcraft](apps/wordcraft) | Native Windows desktop binary (`wordstrike.exe`) built on `eframe` + `wgpu` with embedded Windows PE icon and version metadata. |
+| [apps/wordcraft-cli](apps/wordcraft-cli) | Headless command-line tool for document conversion, inspection, raster rendering, command scripting, and MCP serving. |
+| [apps/wordcraft-web](apps/wordcraft-web) | Browser/WebAssembly runner (`eframe` WebGPU with WebGL2 fallback). |
+| [crates/ui-egui](crates/ui-egui) | Word-style ribbon UI, Backstage views, rulers, Focus mode, and command dispatch; swappable without coupling core crates. |
+| [crates/engine](crates/engine) | Editing session, selection, undo stack, command registry, file I/O dispatch, and `file.importLegacy`. |
+| [crates/doc](crates/doc) | Document model: stories, paragraphs, runs, tables, sections, styles, numbering, fields, notes, comments, and revisions. |
+| [crates/layout](crates/layout) &amp; [crates/geom](crates/geom) | Text shaping, line breaking, lists, tables, pagination, headers/footers, hit testing, and exact typography units (pt/twips/EMU). |
+| [crates/render](crates/render) &amp; [crates/fonts](crates/fonts) | Pure-Rust `vello_cpu` page/thumbnail rasterizer and bundled OFL + system/WOFF2 font database. |
+| [crates/docx](crates/docx) &amp; [crates/validate](crates/validate) | OOXML WordprocessingML (`.docx`) reader/writer paired with structural package integrity checks. |
+| [crates/docbin](crates/docbin) &amp; [crates/formats](crates/formats) | Legacy Word 97–2003 `.doc` reader plus OpenDocument Text, RTF, Markdown, HTML, LaTeX, and plain-text I/O. |
+| [crates/pdf](crates/pdf) | Tagged, searchable PDF export via `craft-pdf` / Krilla with embedded font subsets, links, and outlines. |
+| [crates/zotero](crates/zotero) | Zotero word-processor citation wire protocol answered against an engine session. |
+| [crates/mcp](crates/mcp) &amp; [crates/control-key](crates/control-key) | Local Model Context Protocol bridge exposing WordStrike commands headlessly or against a running desktop window. |
+| [legacy/wordstrike](legacy/wordstrike) | Independent pure-Rust `.wstrike` archive reader bridged into `crates/engine` without mutating legacy files. |
 
-Install Rust 1.95 or newer (required by the pinned `craft-libs`). The native workspace needs crates.io packages and the pinned `storytold/craft-libs` Git dependency. From the repository root:
+</details>
+
+<details>
+<summary><strong>Build and verify on Windows</strong></summary>
+
+Install Rust 1.95 or newer (Rust Edition 2024, Cargo resolver 3). From the repository root in PowerShell:
 
 ```powershell
-cargo run --manifest-path native/wordstrike/Cargo.toml -p wordcraft --bin wordstrike
-cargo test --offline --locked -j 1 --manifest-path native/wordstrike/Cargo.toml -p wordcraft-engine --test legacy_import
-cargo test --offline --locked -j 1 --manifest-path native/wordstrike/Cargo.toml -p wordcraft-engine --test safe_save
-cargo test --locked --manifest-path native/wordstrike/Cargo.toml -p wordcraft-ui-egui --lib legacy_import
-cargo test --locked --manifest-path native/wordstrike/Cargo.toml -p wordcraft-ui-egui --lib save_changes_waits_for_the_save_as_answer
+# Inspect workspace metadata
+cargo metadata --no-deps --format-version 1
+
+# Build release desktop binary (Windows x64 with embedded PE icon/version resources)
+$env:WORDCRAFT_REQUIRE_WINRES = '1'
+cargo build --release --locked --target x86_64-pc-windows-msvc -p wordcraft --bin wordstrike
+
+# Run targeted engine, UI, and legacy persistence checks
+cargo test --locked -p wordcraft-engine --test legacy_import --test safe_save
+cargo test --locked -p wordcraft-ui-egui --lib legacy_import
+cargo test --locked -p wordcraft-ui-egui --lib save_changes_waits_for_the_save_as_answer
+cargo test --locked --manifest-path legacy/wordstrike/Cargo.toml
 ```
 
-The targeted engine commands passed locally and in CI. The UI commands passed in CI. The desktop editor compiled in CI and completed the bounded Windows runtime check described above. The lockfile includes the local legacy dependency and resolves offline on the authorized machine.
-
-To build and test the older lightweight editor independently:
+To verify a downloaded release archive against `SHA256SUMS.txt`:
 
 ```powershell
-cargo test --locked --manifest-path apps/wordstrike/Cargo.toml --all-features
-cargo build --locked --manifest-path apps/wordstrike/Cargo.toml --bin wordstrike-native --features native-ui
+Get-FileHash .\WordStrike-windows-x64.zip -Algorithm SHA256
 ```
 
-The older editor has its own `Cargo.lock` and `[workspace]`. Its path dependencies resolve to `vendor/designcraft-page`, whose eight selected Rust crates, fonts, hyphenation data, ICC profile, licenses, and notices are included. Synthetic DOCX and image fixtures live in `fixtures/wordstrike`.
+</details>
 
-## Limits and source terms
+## Release packaging, attribution, and source terms
 
-The older editor's pagination uses conservative block-height estimates, and its DOCX import is bounded. The newer native foundation has a much broader editing source graph and one successful synthetic import/save/reopen runtime check. Native pointer, keyboard, screen reader, high contrast, scaling, font fallback, wider document compatibility, and other-platform behavior remain to be checked. Neither editor is claimed to match Microsoft Word.
-
-The original first-party WordStrike code has no selected license; this repository makes no new grant for it. The native WordCraft-derived workspace retains upstream MIT/Apache license texts, copyright notices, and asset attribution under `native/wordstrike`; the older DesignCraft subset retains its licenses and notices under `vendor/designcraft-page`. See [SOURCE_SCOPE.md](SOURCE_SCOPE.md) and [native adaptation notes](native/wordstrike/ADAPTATION.md).
-
-## PWDS brand artwork
-
-The company mark in this masthead is the existing [official PWDS logo](https://github.com/Gerbzz/PWDS-Website/blob/main/public/prowebdevsolutions-logo.png), with the [official orange display asset](https://prowebdevsolutions.com/images/prowebdevsolutions-logo-orange.svg) for dark backgrounds. The app logo above it is the [original WordStrike geometric page mark](assets/branding/GEOMETRIC-IDENTITY.md); historical Strike artwork and its provenance remain at their original paths.
+- **Automated Windows releases**: [`.github/workflows/release-windows.yml`](.github/workflows/release-windows.yml) builds `wordstrike.exe` on `windows-latest`, supports Authenticode signing via Azure Artifact Signing when configured, and publishes `WordStrike-windows-x64.zip`, `build-manifest.json`, and `SHA256SUMS.txt` on GitHub Releases. See [PROJECT.md](PROJECT.md) for architecture and workflow details.
+- **Upstream foundation &amp; licenses**: The root workspace adapts [`storytold/wordcraft`](https://github.com/storytold/wordcraft) commit [`18b29644`](https://github.com/storytold/wordcraft/commit/18b29644beb1ee88259e7230d983c4156ef72e71) (`v0.22.0`). Upstream dual-license texts ([`LICENSE-MIT`](LICENSE-MIT), [`LICENSE-APACHE`](LICENSE-APACHE)), [`NOTICE`](NOTICE), [`ATTRIBUTION.md`](ATTRIBUTION.md), `contributors/`, and bundled SIL OFL 1.1 font licenses remain intact at the repository root.
+- **First-party code &amp; limits**: First-party `legacy/wordstrike` and Strike branding assets carry no separate license grant; modified first-party manifests omit `license.workspace = true`. Neither WordStrike nor its legacy importer is claimed to match Microsoft Word across every edge case. See [ADAPTATION.md](ADAPTATION.md) and [SOURCE_SCOPE.md](SOURCE_SCOPE.md).
+- **PWDS brand artwork**: The company mark in this masthead is the [official PWDS logo](https://github.com/Gerbzz/PWDS-Website/blob/main/public/prowebdevsolutions-logo.png) with the [official orange display asset](https://prowebdevsolutions.com/images/prowebdevsolutions-logo-orange.svg) for dark backgrounds. The app icon is the approved v2 instant-recognition WordStrike mark ([provenance](assets/branding/provenance.json)), while the [geometric identity](assets/branding/GEOMETRIC-IDENTITY.md) and historical Strike artwork remain preserved at their original paths.

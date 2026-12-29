@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="154" viewBox="0 0 960 154" role="img" aria-labelledby="title desc">
+  <title id="title">Three pillars of WordStrike</title>
+  <desc id="desc">Rich Layout, DOCX and tagged PDF workflows, and local-first offline Rust execution.</desc>
+  <defs>
+    <linearGradient id="base" x2="1" y2=".35">
+      <stop stop-color="#111524"/>
+      <stop offset=".55" stop-color="#0f1422"/>
+      <stop offset="1" stop-color="#0d1320"/>
+    </linearGradient>
+    <radialGradient id="cobalt">
+      <stop stop-color="#2563eb" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#2563eb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sky">
+      <stop stop-color="#60a5fa" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="edge"><rect x="1" y="1" width="958" height="152" rx="22"/></clipPath>
+  </defs>
+  <g clip-path="url(#edge)">
+    <path fill="url(#base)" d="M0 0h960v154H0z"/>
+    <ellipse fill="url(#cobalt)" cx="160" cy="44" rx="185" ry="112"/>
+    <ellipse fill="url(#sky)" cx="480" cy="40" rx="182" ry="118"/>
+    <ellipse fill="url(#cobalt)" cx="800" cy="44" rx="165" ry="110"/>
+    <path fill="none" stroke="#fff" stroke-opacity=".17" d="M320 39v76m320-76v76"/>
+    <g fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Pillar 1: Rich Layout (structured page with measure lines) -->
+      <g stroke="#60a5fa">
+        <path d="M138 26h30l14 14v39a6 6 0 0 1-6 6h-38a6 6 0 0 1-6-6V32a6 6 0 0 1 6-6z"/>
+        <path d="M168 26v14h14"/>
+        <path d="M144 48h26M144 60h26M144 72h17"/>
+      </g>
+      <!-- Pillar 2: DOCX & PDF (document export & validation) -->
+      <g stroke="#93c5fd">
+        <path d="M492 52V36a7 7 0 0 0-7-7h-30a7 7 0 0 0-7 7v40a7 7 0 0 0 7 7h22"/>
+        <path d="M459 44h22M459 55h14"/>
+        <path d="M480 68h32m-10-10 10 10-10 10"/>
+      </g>
+      <!-- Pillar 3: Offline Rust (local shield with checkmark) -->
+      <g stroke="#60a5fa">
+        <path d="M800 25l24 9v18c0 16-10 27-24 33-14-6-24-17-24-33V34l24-9z"/>
+        <path d="M789 55l8 8 15-16"/>
+      </g>
+    </g>
+    <g text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="600" fill="#f4f7ff">
+      <text x="160" y="124">Rich Layout</text>
+      <text x="480" y="124">DOCX &amp; PDF</text>
+      <text x="800" y="124">Offline Rust</text>
+    </g>
+  </g>
+  <rect x="1" y="1" width="958" height="152" rx="22" stroke="#3b4764" stroke-width="2" fill="none"/>
+</svg>
