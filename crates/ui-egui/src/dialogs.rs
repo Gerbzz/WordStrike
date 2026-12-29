@@ -33,7 +33,9 @@ mod simple_forms;
 pub(crate) mod style_forms;
 mod styles;
 
-pub(crate) use find::{NOT_IN_SEARCH, SEARCH_SUGGESTIONS, find_in_navigation_pane};
+#[cfg(test)]
+pub(crate) use find::DEAD_COMMANDS;
+pub(crate) use find::{NOT_IN_SEARCH, SEARCH_SUGGESTIONS, find_in_navigation_pane, is_dead_command};
 pub use forms::{CustomPropertiesForm, TableForm, TableProperties};
 #[cfg(test)]
 pub(crate) use host::close_all;

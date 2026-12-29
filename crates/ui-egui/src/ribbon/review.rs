@@ -225,6 +225,12 @@ pub(super) fn help(row: &mut RibbonRow<'_>, _app: &mut WordApp) {
             .icon(crate::icons::spec("help"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
+        Button::command(CommandRef::with_params("ui.dialog", json!({"name": "commands"})))
+            .label(tl!("Search\nCommands").to_string())
+            .tooltip(tl!("Search any WordStrike command (Alt+Q)").to_string())
+            .icon(IconId::new("wordcraft.search"))
+            .arrangement(Arrangement::Stacked)
+            .show(ui);
         Button::command(CommandRef::with_params("ui.dialog", json!({"name": "about"})))
             .label(tl!("About\nWordStrike").to_string())
             .tooltip(tl!("Version, contributors, and licenses").to_string())
@@ -235,13 +241,6 @@ pub(super) fn help(row: &mut RibbonRow<'_>, _app: &mut WordApp) {
             .label(tl!("PWDS\nWebsite").to_string())
             .tooltip(tl!("Visit the PWDS website").to_string())
             .icon(IconId::new("webLayout"))
-            .arrangement(Arrangement::Stacked)
-            .show(ui);
-    });
-    row.group(RibbonGroup::new("help.agents", tl!("Agents").to_string(), IconId::new("macros").into()), |ui| {
-        Button::command(CommandRef::with_params("ui.dialog", json!({"name": "commands"})))
-            .label(tl!("Commands").to_string())
-            .icon(IconId::new("macros"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });

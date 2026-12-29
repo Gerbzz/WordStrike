@@ -197,17 +197,34 @@ pub(crate) fn show(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp) {
     let _ = Row::new().fill().show(ui, |ui, _| {
         side_menu(ui, band, &current, has_document, show_discord, &choice);
         let print = current == "print";
-        // Stacked rows' spacing between a page's controls, as production's (Browse… over Browse in WordCraft…).
-        // The page stands on the window's background (production's `t.ribbon`, #f9f9f9 light), not the white panel,
-        // a page's margin off the window and the side menu (production's 40 pt sides, 30 pt top).
-        let mut body = Stack::new().fill().pad(Pad::Page).gap(Gap::Stack).surface(SurfaceKind::Background);
+        let is_home = current == "home"
+            || !matches!(current.as_str(), "new" | "open" | "saveAs" | "info" | "recover" | "print" | "export" | "options");
+        // Home mounts `StartScreen`, which owns its own full-bleed `SurfaceKind::Canvas` surround,
+        // vertical scroll, and page margin (`GreetingInset::PageMargin`), so omit outer `Pad::Page`
+        // to keep one unified surface with zero sunken double-box.
+        let mut body = if is_home {
+            Stack::new().fill().pad(Pad::None).gap(Gap::None).surface(SurfaceKind::Canvas)
+        } else {
+            Stack::new().fill().pad(Pad::Page).gap(Gap::Stack).surface(SurfaceKind::Background)
+        };
         // The Print page fills the pane and scrolls its settings and its preview itself (#1156).
-        if !print {
+        if !print && !is_home {
             body = body.scroll(Scroll::vertical());
         }
         let _ = body.show(ui, |ui, _| {
-            ui.add_space(page_band);
-            page_body(ui, app, &current);
+            if is_home {
+                ui.add_space(band);
+                with_env(
+                    ui,
+                    |overrides| {
+                        overrides.values.set(craft::ui::shell::GreetingInset::PageMargin);
+                    },
+                    |ui| page_body(ui, app, &current),
+                );
+            } else {
+                ui.add_space(page_band);
+                page_body(ui, app, &current);
+            }
         });
     });
     if choice.about.get() {
@@ -299,7 +316,12 @@ fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_dis
         .scroll(Scroll::vertical())
         .header(move |ui, _| {
             ui.add_space(band);
-            back_button(ui);
+            if has_document {
+                back_button(ui);
+            } else {
+                let top_inset = Env::of(ui).tokens.space.pad.roomy;
+                ui.add_space(top_inset);
+            }
         })
         // The community link above About, both at the reading start, as production's bottom links: rows of the side
         // menu place too, so they read in the rail's white ink over the brand colour, not a panel button's dark ink.
@@ -347,16 +369,19 @@ fn menu_button(name: &str, icon: IconId) -> Button<'static> {
     Button::new(label(name)).icon(icon).variant(Variant::GHOST).sizing(Sizing::FillWidth).align(HAlign::Start)
 }
 
-/// The side menu's page rows, one full-width button per page.
+/// The side menu's page rows, one full-width button per actionable page.
 fn page_rows(ui: &mut Ui, current: &str, has_document: bool) {
     for (id, name, icon) in PAGES {
-        // No document open (#1129): Info, Save, Save As, Print and Export are greyed out.
-        let on = has_document || works_without_document(id);
+        // Cold Start Screen (#1129): progressively disclose document-only pages (Info, Recover,
+        // Save, Save As, Print, Export, Close) only once a document is open so the launch rail
+        // stays focused and avoids low-contrast disabled chrome.
+        if !has_document && !works_without_document(id) {
+            continue;
+        }
         let _ = menu_button(name, crate::icons::id(icon))
             .id_salt(("backstage-page", id))
             .command(CommandRef::with_params("ui.backstage", json!({ "value": true, "page": id })))
             .selected(current == id)
-            .enabled(on)
             .show(ui);
     }
 }

@@ -464,7 +464,7 @@ impl ItemSource<TreeItem> for TreeSource<'_> {
 pub(crate) fn categories(app: &WordApp) -> Vec<String> {
     let mut other: Vec<String> = Vec::new();
     let mut tabs: Vec<&str> = Vec::new();
-    for spec in app.session.registry.all() {
+    for spec in app.session.registry.all().iter().filter(|s| !crate::dialogs::is_dead_command(s.id)) {
         let tab = spec.location.split(" › ").next().unwrap_or("");
         if crate::ribbon::TABS.contains(&tab) {
             if !tabs.contains(&tab) {
@@ -488,6 +488,7 @@ pub(crate) fn commands(app: &WordApp, category: &str) -> Vec<(&'static str, Stri
         .registry
         .all()
         .iter()
+        .filter(|s| !crate::dialogs::is_dead_command(s.id))
         .filter(|s| category == ALL || s.location.split(" › ").next() == Some(category))
         .map(|s| (s.id, tl!(s.label).to_string()))
         .collect();
@@ -510,6 +511,7 @@ pub(crate) fn matching_commands(app: &WordApp, category: &str, query: &str) -> V
         .registry
         .all()
         .iter()
+        .filter(|s| !crate::dialogs::is_dead_command(s.id))
         .filter(|s| fold.contains(s.id, q) || fold.contains(s.label, q) || fold.contains(tl!(s.label), q))
         .map(|s| (s.id.to_string(), tl!(s.label).to_string()))
         .collect();
@@ -902,5 +904,15 @@ mod tests {
         a.run("tools.customizeRibbon", json!({"qatAdd": picked})).unwrap();
         assert!(a.session.ribbon.qat().contains(&picked.as_str()));
         assert!(a.session.ribbon.qat().contains(&"format.bold"));
+
+        // Dead/stub commands must never leak into Customize Ribbon or Customize QAT pickers.
+        let all = commands(&a, ALL);
+        for dead in crate::dialogs::DEAD_COMMANDS {
+            assert!(all.iter().all(|(id, _)| *id != dead), "dead command {dead} leaked into Customize Ribbon picker");
+            assert!(
+                matching_commands(&a, ALL, dead).iter().all(|(id, _)| id != dead),
+                "dead command {dead} leaked into Customize Ribbon search"
+            );
+        }
     }
 }

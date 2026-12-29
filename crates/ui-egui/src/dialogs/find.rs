@@ -2,6 +2,21 @@ use serde_json::{Value, json};
 
 use crate::WordApp;
 
+/// Permanently dead, offline-refused, or no-op stub commands excluded from user pickers
+/// (Command Search, Customize Ribbon, Customize Quick Access Toolbar, and Customize Keyboard).
+pub(crate) const DEAD_COMMANDS: [&str; 5] = [
+    "references.researcher",
+    "design.effects",
+    "ui.checkForUpdates",
+    "help.checkForUpdates",
+    "ui.citations.provider",
+];
+
+/// Returns `true` for commands that are permanently dead/stubbed and must never appear in user UI.
+pub(crate) fn is_dead_command(id: &str) -> bool {
+    DEAD_COMMANDS.contains(&id)
+}
+
 /// The commands no search lists: language-pack commands need a pack selected in Language settings,
 /// and offline/no-op/disabled stub commands are excluded so Command Search stays 100% actionable.
 pub(crate) const NOT_IN_SEARCH: [&str; 6] = [

@@ -1839,8 +1839,8 @@ fn the_bullet_and_symbol_menus_draw_their_symbols_without_optional_or_installed_
 }
 
 /// Zero dead/stub ribbon controls: unimplemented stub commands (Dictate, Ink to Math, Translate,
-/// Block Authors, Researcher, Effects, Check for Updates) are absent from the visible ribbon UI
-/// while remaining registered in the engine catalog for backwards script compatibility.
+/// Block Authors, Researcher, Effects, Check for Updates) are absent from both the visible ribbon
+/// UI and the Customize Keyboard app catalog so users cannot bind dead shortcuts.
 #[test]
 fn unimplemented_stub_ribbon_buttons_are_disabled() {
     use egui::accesskit::Role;
@@ -1859,10 +1859,11 @@ fn unimplemented_stub_ribbon_buttons_are_disabled() {
         let app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Text")), crate::Services::default());
         let h = tab_harness(app, tab);
 
-        if !id.starts_with("ui.") {
-            let keymap = craft::ui::runtime::commands::keymap(&h.ctx).expect("command board has a keymap");
-            assert!(keymap.catalog().iter().any(|def| def.command.id == id), "{tab}: command {id} stays in the app catalog");
-        }
+        let keymap = craft::ui::runtime::commands::keymap(&h.ctx).expect("command board has a keymap");
+        assert!(
+            keymap.catalog().iter().all(|def| def.command.id != id),
+            "{tab}: dead/stub command {id} must not leak into the Customize Keyboard catalog"
+        );
 
         let button = h
             .query_all(By::new().role(Role::Button))

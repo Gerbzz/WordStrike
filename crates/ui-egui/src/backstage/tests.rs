@@ -91,7 +91,7 @@ fn browser_recent_hides_old_names_on_home_and_open() {
         let h = file_page(app, page);
         assert!(recent_row(&h, "Unreachable.docx").is_none(), "{page}");
         assert!(h.query_by_label("Recent").is_none(), "{page}");
-        h.get_by_label(if page == "open" { "Browse…" } else { "More templates →" });
+        h.get_by_label(if page == "open" { "Browse…" } else { "More templates…" });
     }
 }
 
@@ -1192,10 +1192,8 @@ fn home_sections_align_with_the_first_template_even_when_cards_wrap() {
         let card = h.get_by_label("Blank document").rect().min.x;
         let greeting = h.query_all_by_label_contains("Good ").next().expect("time-of-day greeting").rect().min.x;
         let recent = h.get_by_role_and_label(Role::Label, "Recent").rect().min.x;
-        // The link's accessible bounds start inside its panel's control padding.
-        let inset = craft::ui::runtime::env::Env::of_root(&h.ctx).tokens.space.pad.control;
-        let panel = h.get_by_label("More templates →").rect().min.x - inset;
-        for (part, x) in [("greeting", greeting), ("templates link panel", panel), ("Recent", recent)] {
+        let more_templates = h.get_by_label("More templates…").rect().min.x;
+        for (part, x) in [("greeting", greeting), ("more templates button", more_templates), ("Recent", recent)] {
             assert!((x - card).abs() <= h.ctx.pixels_per_point().recip(), "{width}: {part} at {x}, first template at {card}");
         }
     }
@@ -1373,6 +1371,25 @@ fn clicking_beside_the_back_arrow_does_not_close_the_file_page() {
     h.event(egui::Event::PointerButton { pos: beside, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE });
     h.run_steps(4);
     assert!(h.state().ui.backstage, "clicking beside the arrow leaves the File page open");
+}
+
+/// Cold Start Screen (no document open) progressively discloses only actionable rail items
+/// (Home, New, Open, Options) and omits the stray Back arrow and document-only destinations.
+#[test]
+fn cold_start_screen_rail_hides_document_only_items_and_back_arrow() {
+    use egui::accesskit::Role;
+
+    let mut a = new_app();
+    a.start_screen();
+    let h = harness(a, egui::vec2(1280.0, 820.0));
+    assert!(!h.state().has_document());
+    assert!(h.query_by_role_and_label(Role::Button, "Back").is_none(), "stray Back arrow is hidden when no document is open");
+    for hidden in ["Info", "Recover", "Save", "Save As", "Print", "Export", "Close"] {
+        assert!(h.query_by_role_and_label(Role::Button, hidden).is_none(), "document-only rail item '{hidden}' is hidden on cold Start Screen");
+    }
+    for shown in ["Home", "New", "Open", "Options", "PWDS Website", "About"] {
+        assert!(h.query_by_role_and_label(Role::Button, shown).is_some(), "actionable rail item '{shown}' stays visible");
+    }
 }
 
 /// #7171: in a window too short for the settings column its scroll bar shows, and the buttons stop where the bar's lane

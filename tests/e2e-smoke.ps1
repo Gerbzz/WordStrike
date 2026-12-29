@@ -160,7 +160,7 @@ try {
         throw "WordStrike did not exit cleanly (exit code $($appProcess.ExitCode))."
     }
 
-    Write-Output "PASS: Live WordStrike E2E smoke test succeeded (docx=$($savedDocx.Length)ch, pdf=$($pdfBytes.Length) bytes, Help dialog + Light/Dark themes + clean exit)."
+    Write-Output "PASS: Live WordStrike E2E smoke test succeeded (docx=$($allText.Length)ch, pdf=$($pdfBytes.Length) bytes, Help dialog + Light/Dark themes + clean exit)."
 } finally {
     if ($null -ne $appProcess -and -not $appProcess.HasExited) {
         $appProcess.Kill()

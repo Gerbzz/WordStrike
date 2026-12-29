@@ -2,25 +2,25 @@
 
 ## Current desktop & offscreen captures (`v0.22.0`, 29 December 2026)
 
-All published screenshots under `docs/assets/` and `docs/screenshots/` were captured directly from the rebuilt `v0.22.0` WordStrike workspace (`wordstrike.exe` live Windows `eframe`/`wgpu` desktop window and headless offscreen `wgpu` `ui_shot` example) with zero post-processing, raster overlays, or mockups.
+All published screenshots under `docs/assets/` and `docs/screenshots/` were captured directly from the rebuilt `v0.22.0` WordStrike workspace (`wordstrike.exe` live Windows `eframe`/`wgpu` desktop window with cursor parked off-window and headless offscreen `wgpu` `ui_shot` example) with zero post-processing, raster overlays, or mockups.
 
 - **Document fixture**: WordStrike's built-in self-authored sample document (*The Open Studio Handbook*, bundled SIL OFL `Inter` font) and cold-launch Start Screen (`File › Home`). No personal or third-party files were used.
-- **Visual checks verified**: integrated single-bar Windows title bar (no stacked OS chrome), `WS` profile badge, single-CTA `Export` accent discipline, 10-tab progressive-disclosure ribbon with zero overlap at 960 px and 1440 px, unclipped Styles gallery previews (`Normal`, `No Spacing`, `Heading 1`), Light ("Editorial Alabaster & Strike Cobalt"), Dark ("Midnight Obsidian & Strike Cobalt"), Dark Page, Start Screen (Light & Dark), and the keyboard-accessible **WordStrike Help** dialog.
+- **Visual checks verified**: integrated single-bar Windows title bar (no stacked OS chrome), zero captured OS pointer artifacts, `WS` profile badge, single-CTA `Export` accent discipline, 10-tab progressive-disclosure ribbon with zero overlap at 960 px and 1440 px, breathing `Cleanup` group caption at 960 px, unclipped Styles gallery previews (`Normal`, `No Spacing`, `Heading 1`), Light ("Editorial Alabaster & Strike Cobalt"), Dark ("Midnight Obsidian & Strike Cobalt"), Dark Page, full-bleed unified-surface Start Screen (Light & Dark, progressively disclosing only actionable cold-launch rail items with SVG-icon `More templates…` and `Open a document…` controls), and the keyboard-accessible **WordStrike Help** dialog with uniform Help-tab modal dimming and uniform secondary button styling.
 - **Automated E2E verification**: backed by headless `cargo test --locked -p wordcraft-ui-egui --test e2e_smoke` and live desktop `tests/e2e-smoke.ps1` (create/type/format/table/save/close/reopen `.docx`, tagged `%PDF` export, Help dialog, Light/Dark theme switching, and clean exit).
 
 | Published image | Resolution | Capture source | SHA-256 |
 | --- | --- | --- | --- |
-| `docs/assets/wordstrike-workspace.png` | 1440 × 900 | `ui_shot` offscreen `wgpu` (Light) | `08C182CD3747C968579BD5F598E109DF59E0FE17A9BB9B2ADF22111B26E4356E` |
-| `docs/assets/wordstrike-windows-frame.png` | 1280 × 860 | Live `wordstrike.exe --sample` (Light, integrated Windows frame) | `B4CF6D0F4CF29374211E8D3FDC1313E9458902D4DA055F3D89F0BC1E8D6555C6` |
-| `docs/assets/wordstrike-editor-client.png` | 1280 × 860 | Live `wordstrike.exe --sample` (Dark, integrated Windows frame) | `4423578BE346D427DF1B14E82CB6000B50F93C6BA083F30C49C55D19E2056B4C` |
-| `docs/screenshots/wordstrike-light-1440.png` | 1440 × 900 | `ui_shot` offscreen `wgpu` (Light, 1440 px) | `070443867CF5BFAC78CAAE62F1FA917671EA2CE6C7EA9F29D66366FA5011BBC9` |
-| `docs/screenshots/wordstrike-dark-1440.png` | 1440 × 900 | `ui_shot` offscreen `wgpu` (Dark, 1440 px) | `9EBF054FFA25235186A5FD55969A14A92C9337CAB782B1EB0FA8413776AC20B6` |
-| `docs/screenshots/wordstrike-dark-page-1440.png` | 1440 × 900 | `ui_shot` offscreen `wgpu` (Dark + Dark Page, 1440 px) | `9A5725148D7E558E727464E0D9C40E0B67DDCA3EAD7E15F7B708E8B97DDD28D2` |
-| `docs/screenshots/wordstrike-light-960.png` | 960 × 700 | `ui_shot` offscreen `wgpu` (Light, 960 px narrow) | `0009C363674E621125AD88600BCDD979F4691DAD2B997261E054DA6CAFAB5125` |
-| `docs/screenshots/wordstrike-dark-960.png` | 960 × 700 | `ui_shot` offscreen `wgpu` (Dark, 960 px narrow) | `EC6828E95DC9B009940F72E628EF5E8EEF1D13915F2F2D3CD820E2C85EF8B417` |
-| `docs/screenshots/wordstrike-start-screen-light.png` | 1280 × 820 | `ui_shot` offscreen `wgpu` (Start Screen, Light) | `B564F0254D9E0A18003A056A3DAA0CF38313AE05DFA6892693E00F7C43C7542F` |
-| `docs/screenshots/wordstrike-start-screen-dark.png` | 1280 × 820 | `ui_shot` offscreen `wgpu` (Start Screen, Dark) | `377B4FD689E76BE0EEB8436CFB93A20ADAFBDF3B306120BA2E0C457DBBAA30E0` |
-| `docs/screenshots/wordstrike-help-dialog.png` | 1440 × 900 | `ui_shot` offscreen `wgpu` (Help tab + Help & Shortcuts dialog) | `70A6DD889A7D49380AACF83BD2F21C75C50E3FA1C4445CE9E2A78ECC29BD5570` |
+| `docs/assets/wordstrike-workspace.png` | 1440 × 900 | `ui_shot` offscreen `wgpu` (Light) | `11BA74DA3F378C4D6D506A568240EC8A7C067B60843202C7BD996E75F6FFF886` |
+| `docs/assets/wordstrike-windows-frame.png` | 1280 × 860 | Live `wordstrike.exe --sample` (Light, integrated Windows frame, cursor off-window) | `2AEAB604CC6A2DCF56F616F148D54FD93B349AF03CF4E6A0E33EB0CAD11FA88A` |
+| `docs/assets/wordstrike-editor-client.png` | 1280 × 860 | Live `wordstrike.exe --sample` (Dark, integrated Windows frame, cursor off-window) | `B3324296D78B1E5CABC4E10F2063EBF645A639D9AC1BE85AB1A7D90D5A6DBD90` |
+| `docs/screenshots/wordstrike-light-1440.png` | 1440 × 900 | `ui_shot` offscreen `wgpu` (Light, 1440 px) | `11BA74DA3F378C4D6D506A568240EC8A7C067B60843202C7BD996E75F6FFF886` |
+| `docs/screenshots/wordstrike-dark-1440.png` | 1440 × 900 | `ui_shot` offscreen `wgpu` (Dark, 1440 px) | `3CB9837C3E347DE93FC171F4CA3682C0985E7A903397F0F6762345E2AC0EC6EB` |
+| `docs/screenshots/wordstrike-dark-page-1440.png` | 1440 × 900 | `ui_shot` offscreen `wgpu` (Dark + Dark Page, 1440 px) | `A4DF138E0B4A236FE2B8C24F093D9A49644DBA2415D87DC267F3D0446BE4FB13` |
+| `docs/screenshots/wordstrike-light-960.png` | 960 × 700 | `ui_shot` offscreen `wgpu` (Light, 960 px narrow) | `156D665941203B687A1D0ACEE68C620D4CB0B6739B9EC6A6ACB017A3DD8546EE` |
+| `docs/screenshots/wordstrike-dark-960.png` | 960 × 700 | `ui_shot` offscreen `wgpu` (Dark, 960 px narrow) | `CA9D9C24F0FD619830B8E24BA2CE048A7CC2B4B089DC47BE3546F8805250DD4D` |
+| `docs/screenshots/wordstrike-start-screen-light.png` | 1280 × 820 | `ui_shot` offscreen `wgpu` (Start Screen, Light) | `7F1CBA2661FA64A3BFFB92C1AB92E112659D0EBD662F00DF53BA1C89A5F7B441` |
+| `docs/screenshots/wordstrike-start-screen-dark.png` | 1280 × 820 | `ui_shot` offscreen `wgpu` (Start Screen, Dark) | `389DA2E8FBD1F598ACC6AAA7F838042F0F083D29B2549ABDA98B75DC263F995A` |
+| `docs/screenshots/wordstrike-help-dialog.png` | 1440 × 900 | `ui_shot` offscreen `wgpu` (Help tab + Help & Shortcuts dialog) | `BE5B83324877EB7A81EDAB84F36315DB1629F5DEB854B464C0FD5B5136238631` |
 
 ### Reproduction commands (Windows PowerShell)
 

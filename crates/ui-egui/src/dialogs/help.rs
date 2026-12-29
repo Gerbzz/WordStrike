@@ -4,7 +4,6 @@ use egui::{Context, Ui};
 use serde_json::{Value, json};
 
 use craft::behavior::ColumnWidth;
-use craft::theme::Variant;
 use craft::ui::buttons::Button;
 use craft::ui::contract::{Gap, Props as _, Show as _, ShowContainer as _, clicked};
 use craft::ui::dialog::{Dialog, DialogId, DialogResult, DialogStack, StackDialog, dialog_id};
@@ -122,7 +121,7 @@ impl StackDialog for HelpDialog {
                         if clicked(&Button::new(tl!("Customize Keyboard…").to_string()).id_salt("help-keyboard").show(ui)) {
                             chosen = Some(HelpAction::Keyboard);
                         }
-                        if clicked(&Button::new(tl!("About WordStrike").to_string()).variant(Variant::GHOST).id_salt("help-about").show(ui)) {
+                        if clicked(&Button::new(tl!("About WordStrike").to_string()).id_salt("help-about").show(ui)) {
                             chosen = Some(HelpAction::About);
                         }
                     });

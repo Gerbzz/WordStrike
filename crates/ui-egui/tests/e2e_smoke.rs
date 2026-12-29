@@ -98,6 +98,11 @@ fn e2e_01_cold_launch_start_screen_blank_doc_focus_and_ws_avatar() {
 
     let mut h = build_harness(app, egui::vec2(1440.0, 900.0));
     assert!(h.query_by_label("Blank document").is_some(), "Start Screen displays Blank document");
+    assert!(h.query_by_label("More templates…").is_some(), "Start Screen shows clean More templates button without Unicode arrow");
+    assert!(h.query_by_role_and_label(Role::Button, "Back").is_none(), "Cold Start Screen hides stray Back arrow");
+    for doc_only in ["Info", "Recover", "Save", "Save As", "Print", "Export", "Close"] {
+        assert!(h.query_by_role_and_label(Role::Button, doc_only).is_none(), "Cold Start Screen hides document-only rail item '{doc_only}'");
+    }
     assert!(h.query_by_label("PWDS Website").is_some(), "Backstage footer shows honest PWDS Website link");
     assert!(h.query_by_label("Discord community").is_none(), "deceptive Discord label must be gone");
 
@@ -335,6 +340,48 @@ fn e2e_05_exhaustive_tabs_and_backstage_zero_dead_controls_and_zero_brand_leaks(
         for text in &drawn {
             assert!(!text.contains("WordCraft") && !text.contains("ArtCraft"), "Backstage '{page}': leaked upstream brand string: {text:?}");
             assert!(!text.contains("AppImage"), "Backstage '{page}': bogus AppImage text leaked: {text:?}");
+        }
+    }
+
+    // Audit Help tab: unified Help group with Search Commands (no misleading Agents group).
+    {
+        let mut app = WordApp::new(Session::new(wordcraft_engine::sample::sample_document()), Services::default());
+        app.run("ui.tab", json!({"tab": "Help"})).unwrap();
+        let h = build_harness(app, egui::vec2(1440.0, 900.0));
+        let drawn = collect_drawn_text(&h.output().shapes);
+        assert!(drawn.iter().all(|t| t.trim() != "Agents"), "Help tab must not show misleading 'Agents' group");
+        assert!(
+            h.query_all_by_role(Role::Button).any(|n| n.accesskit_node().label().is_some_and(|l| l.contains("Search") && l.contains("Commands"))),
+            "Help tab exposes Search Commands button"
+        );
+    }
+
+    // Audit Customize Keyboard catalog: zero unimplemented stubs or dead commands leak into shortcut customization.
+    {
+        let mut app = WordApp::new(Session::new(wordcraft_engine::sample::sample_document()), Services::default());
+        app.run("ui.dialog", json!({"name": "customizeKeyboard"})).unwrap();
+        let h = build_harness(app, egui::vec2(1440.0, 900.0));
+        let keymap = craft::ui::runtime::commands::keymap(&h.ctx).expect("keymap installed");
+        for banned in [
+            "tools.dictate",
+            "draw.inkToMath",
+            "review.translate",
+            "review.blockAuthors",
+            "insert.onlinePicture",
+            "insert.model3d",
+            "insert.screenshot",
+            "addins.get",
+            "insert.video",
+            "insert.inkEquation",
+            "view.readLayout",
+            "references.researcher",
+            "design.effects",
+            "ui.citations.provider",
+        ] {
+            assert!(
+                keymap.catalog().iter().all(|def| def.command.id != banned),
+                "dead/unimplemented command '{banned}' must not appear in Customize Keyboard catalog"
+            );
         }
     }
 

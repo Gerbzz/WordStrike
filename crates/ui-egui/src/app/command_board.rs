@@ -62,7 +62,7 @@ const GATED_UI_COMMANDS: &[(&str, &str)] = &[
     ("ui.crop", "Crop"),
     ("ui.linkTextBox", "Link Text Box"),
     ("ui.highlighter", "Text Highlight Color"),
-    ("ui.citations.provider", "Zotero"),
+    ("ui.discord", "PWDS Website"),
     ("ui.zotero.addEditCitation", "Add/Edit Citation"),
     ("ui.zotero.addNote", "Add Note"),
     ("ui.zotero.addEditBibliography", "Add/Edit Bibliography"),
@@ -141,8 +141,8 @@ pub(crate) struct CommandStatesCache {
     ui_commands: Vec<(&'static str, CommandRef, Option<bool>)>,
     /// `(id, prebuilt CommandRef, last enabled)` for unimplemented Word catalog commands.
     unimplemented: Vec<(&'static str, CommandRef, Option<bool>)>,
-    /// Precomputed `CommandRef` and last enabled state for `ui.dialog {"name": "commands"}`.
-    commands_dialog: (CommandRef, Option<bool>),
+    /// Precomputed `CommandRef` and last enabled state for parameterized `ui.dialog` Help/Search commands.
+    dialog_commands: Vec<(CommandRef, Option<bool>)>,
     /// Translated fallback hint shared by all unimplemented catalog commands.
     unavailable_hint: Option<Arc<str>>,
     /// Cached translated hints by `(spec index, disabled reason)` for the current language.
@@ -158,9 +158,12 @@ impl CommandStatesCache {
             .map(|id| (id, CommandRef::new(id), None))
             .collect();
         let unimplemented = unimplemented_catalog_commands(&registry).map(|(id, ..)| (id, CommandRef::new(id), None)).collect();
-        let commands_dialog = (CommandRef::with_params("ui.dialog", json!({"name": "commands"})), None);
+        let dialog_commands = ["commands", "help", "about"]
+            .into_iter()
+            .map(|name| (CommandRef::with_params("ui.dialog", json!({"name": name})), None))
+            .collect();
         let unavailable_hint = crate::widgets::command_hint("", "", Some("")).map(Arc::from);
-        CommandStatesCache { registry, lang, registered, ui_commands, unimplemented, commands_dialog, unavailable_hint, hints: HashMap::new() }
+        CommandStatesCache { registry, lang, registered, ui_commands, unimplemented, dialog_commands, unavailable_hint, hints: HashMap::new() }
     }
 
     fn matches(&self, registry: &Arc<wordcraft_engine::Registry>, lang: &'static str) -> bool {
@@ -240,17 +243,24 @@ impl WordApp {
             // Off macOS Alt+Q is the interface's command search, and no engine command or user binding takes it
             // (the engine reserves it, `engine/src/keymap.rs`). A tie in the application scope goes to the first
             // command in catalog order, so this one entry comes first; the other interface commands come last.
-            if !mac {
-                let mut def =
-                    CommandDef::new(CommandRef::with_params("ui.dialog", json!({"name": "commands"})), tl!("Search Commands"), Scope::app());
-                if let Ok(binding) = Binding::parse("Alt+Q") {
+            {
+                let mut def = CommandDef::new(CommandRef::with_params("ui.dialog", json!({"name": "commands"})), tl!("Search Commands"), Scope::app())
+                    .with_path(vec!["Help".to_owned(), "Help".to_owned()]);
+                if !mac
+                    && let Ok(binding) = Binding::parse("Alt+Q")
+                {
                     def = def.with_default(binding);
                 }
                 defs.push(def);
             }
             // The framework's edit set defines Cut, Copy, Paste, Undo and Redo: a catalog def for them is shadowed (and
             // warned about), so their chords go in as the set's replaced defaults (the `LINKED_EDIT` fold below).
-            for spec in registry.all().iter().filter(|spec| seen.insert(spec.id) && !LINKED_EDIT.iter().any(|c| c.id() == spec.id)) {
+            // Exclude permanently dead/stub commands so Customize Keyboard only offers working actions.
+            for spec in registry
+                .all()
+                .iter()
+                .filter(|spec| !crate::dialogs::is_dead_command(spec.id) && seen.insert(spec.id) && !LINKED_EDIT.iter().any(|c| c.id() == spec.id))
+            {
                 let mut def = CommandDef::new(CommandRef::new(spec.id), tl!(spec.label), Scope::app());
                 // Its ribbon place is its menu path, in English: Customize Keyboard files it under the tab by name,
                 // and the framework translates each segment where it shows it.
@@ -275,15 +285,23 @@ impl WordApp {
                 interface(CommandRef::new("ui.collapseRibbon"), "Collapse the Ribbon", "Mod+Alt+R");
             }
             interface(CommandRef::new("ui.resetInterfaceSize"), "Reset Interface Size", "Mod+Shift+0");
+            // Help tab dialog commands share uniform command-board registration and modal dimming.
+            defs.push(
+                CommandDef::new(CommandRef::with_params("ui.dialog", json!({"name": "help"})), tl!("Help & Shortcuts"), Scope::app())
+                    .with_path(vec!["Help".to_owned(), "Help".to_owned()]),
+            );
+            defs.push(
+                CommandDef::new(CommandRef::with_params("ui.dialog", json!({"name": "about"})), tl!("About WordStrike"), Scope::app())
+                    .with_path(vec!["Help".to_owned(), "Help".to_owned()]),
+            );
             // The File keytips fire it (one badge per page); without an entry it shows its id as its label.
             defs.push(CommandDef::new(CommandRef::new("ui.backstage"), tl!("File"), Scope::app()));
             for (id, label) in GATED_UI_COMMANDS {
-                defs.push(CommandDef::new(CommandRef::new(*id), tl!(*label), Scope::app()));
-            }
-            for (id, feature, path) in unimplemented_catalog_commands(&registry) {
-                if seen.insert(id) {
-                    defs.push(CommandDef::new(CommandRef::new(id), tl!(feature), Scope::app()).with_path(path.map(str::to_owned).into()));
+                let mut def = CommandDef::new(CommandRef::new(*id), tl!(*label), Scope::app());
+                if *id == "ui.discord" {
+                    def = def.with_path(vec!["Help".to_owned(), "Help".to_owned()]);
                 }
+                defs.push(def);
             }
             // Word's Alt chords (Alt+Q, Alt+F7, Ctrl+Alt+1â€¦) fire while the person types in the page:
             // plain keys type, and every modified chord is offered to the keymap first.
@@ -353,7 +371,7 @@ impl WordApp {
             }
         }
         let dialog_enabled = command_enabled(self, "ui.dialog");
-        let dialog_changed = cache.commands_dialog.1 != Some(dialog_enabled);
+        let dialog_changed = cache.dialog_commands.iter().any(|(_, last)| *last != Some(dialog_enabled));
 
         let any_changed = !reg_changes.is_empty() || !ui_changes.is_empty() || !unimpl_changes.is_empty() || dialog_changed;
         if fresh_cache || any_changed {
@@ -380,8 +398,10 @@ impl WordApp {
                     kept.set(cache.unimplemented[i].1.clone(), state);
                 }
                 if dialog_changed {
-                    cache.commands_dialog.1 = Some(dialog_enabled);
-                    kept.set(cache.commands_dialog.0.clone(), CommandState::new().enabled(dialog_enabled));
+                    for (cmd, last) in &mut cache.dialog_commands {
+                        *last = Some(dialog_enabled);
+                        kept.set(cmd.clone(), CommandState::new().enabled(dialog_enabled));
+                    }
                 }
             };
             if fresh_cache {

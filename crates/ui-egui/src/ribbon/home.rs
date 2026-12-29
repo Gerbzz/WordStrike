@@ -596,7 +596,7 @@ pub(super) fn home(row: &mut RibbonRow<'_>, app: &mut WordApp) {
     });
     // Advanced paragraph tools (#5043): conversions and cleanup over the selection, or the
     // whole document with Ctrl+A first (the commands take `scope: "all"` for that as well).
-    row.group(ribbon_group("paragraphTools", "Paragraph Tools", "pilcrow", None), |ui| {
+    row.group(ribbon_group("paragraphTools", "Cleanup", "pilcrow", None), |ui| {
         let face = Button::new(tl!("Paragraph\nTools").to_string())
             .icon(crate::icons::spec("pilcrow"))
             .tooltip(tl!("Paragraph Tools").to_string())

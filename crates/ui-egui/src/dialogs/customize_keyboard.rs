@@ -396,26 +396,40 @@ mod tests {
     }
 
     #[test]
-    fn unimplemented_commands_keep_their_catalog_categories_and_disabled_state() {
+    fn unimplemented_and_dead_commands_are_excluded_from_customize_keyboard() {
         let mut a = app();
         let _ = a.command_input();
         let catalog = a.catalog().expect("catalog");
-        let areas = super::areas();
 
-        for (id, tab, group, category) in [
-            ("insert.video", "Insert", "Media", "Insert"),
-            ("draw.inkToMath", "Draw", "Convert", "Draw"),
-            ("view.readLayout", "Read Mode", "View", "Contextual Tabs"),
+        for id in [
+            "tools.dictate",
+            "draw.inkToMath",
+            "review.translate",
+            "review.blockAuthors",
+            "insert.onlinePicture",
+            "insert.model3d",
+            "insert.screenshot",
+            "addins.get",
+            "insert.video",
+            "insert.inkEquation",
+            "view.readLayout",
         ] {
             let command = CommandRef::new(id);
             assert!(a.session.registry.get(id).is_none(), "{id} is still unimplemented");
-            let def = catalog.defs().iter().find(|def| def.command == command).unwrap_or_else(|| panic!("{id} in catalog"));
-            assert_eq!(def.paths, [vec![tab.to_owned(), group.to_owned()]], "{id} keeps its full ribbon path");
-            let categories: Vec<_> = areas.iter().filter(|area| (area.rows)(def)).map(|area| area.id).collect();
-            assert_eq!(categories, [category, "All Commands"], "{id} is filed under its ribbon category");
-            assert!(def.defaults.is_empty(), "{id} has no default chord");
+            assert!(
+                catalog.defs().iter().all(|def| def.command != command),
+                "unimplemented stub {id} must not be exposed as a Customize Keyboard target"
+            );
             let state = a.command_states.get(&command);
-            assert!(state.is_some_and(|state| !state.is_enabled()), "{id} publishes an explicit disabled state");
+            assert!(state.is_some_and(|state| !state.is_enabled()), "{id} still publishes an explicit disabled state");
+        }
+
+        for dead in crate::dialogs::DEAD_COMMANDS {
+            let command = CommandRef::new(dead);
+            assert!(
+                catalog.defs().iter().all(|def| def.command != command),
+                "dead command {dead} must not be exposed as a Customize Keyboard target"
+            );
         }
     }
 

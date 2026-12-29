@@ -4,15 +4,13 @@
 use std::borrow::Cow;
 use std::path::PathBuf;
 
-use craft::behavior::{ColumnKey, ColumnWidth, Flow, IconId, Proposal, SelectionChange, keyed};
-use craft::theme::variant::Tone;
-use craft::theme::{Emphasis, Variant};
+use craft::behavior::{ColumnKey, ColumnWidth, Flow, IconId, SelectionChange, keyed};
 use craft::ui::buttons::Button;
 use craft::ui::contract::{
     ActivateOn, Bind, BodyCx, CollectionEvent, ColumnSpec, CommandSet as _, Commands as _, Gap, Props as _, Remember as _, SelectMode, Show as _,
     ShowCollection as _, ShowContainer as _, Sizing, clicked,
 };
-use craft::ui::display::{Badge, Elide, Picture, PictureSize, Shade, Text};
+use craft::ui::display::{Divider, Elide, Picture, PictureSize, Shade, Text};
 use craft::ui::list::{LeadColumn, ListRow, RowEvent, ThumbAspect, ThumbPoints, ThumbSize, TrailingFace, TrailingPart};
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::primitives::IconSpec;
@@ -68,9 +66,7 @@ fn run_actions(app: &mut WordApp, actions: Vec<StartAction>) {
 
 /// Home: a greeting, Blank plus a short row of templates with a link to New, then Recent.
 pub(super) fn home(ui: &mut Ui, app: &mut WordApp) {
-    use craft::ui::buttons::Link;
-
-    use super::{Pad, Row, Stack, SurfaceKind, TypeRole};
+    use super::{Row, Stack, TypeRole};
 
     // The fixed-zoom template grid leaves one inline gap before the first card.
     fn aligned(ui: &mut Ui, mut body: impl FnMut(&mut Ui)) {
@@ -115,14 +111,17 @@ pub(super) fn home(ui: &mut Ui, app: &mut WordApp) {
         .section(StartPlace::AfterSections, |ui, _| {
             aligned(ui, |ui| {
                 let _ = Stack::new().fill_width().gap(Gap::Section).show(ui, |ui, _| {
-                    // A link's text contrast is defined on a panel.
-                    let panel = Stack::new().id_salt("more-templates-panel").surface(SurfaceKind::Panel).pad(Pad::Control);
-                    let more = panel.show(ui, |ui, _| clicked(&Link::new(label("More templates →")).id_salt("more-templates").show(ui)));
-                    if more.inner == Some(true) {
+                    if clicked(
+                        &Button::new(label("More templates…"))
+                            .icon(crate::icons::id("railNew"))
+                            .id_salt("more-templates")
+                            .show(ui),
+                    ) {
                         actions.push(StartAction::MoreTemplates);
                     }
                     if app.ui.recent_shown() > 0 {
-                        actions.extend(recent_list(ui, app));
+                        Divider::horizontal().show(ui);
+                        actions.extend(recent_list(ui, app, true));
                     }
                 });
             });
@@ -164,11 +163,11 @@ pub(super) fn open(ui: &mut Ui, app: &mut WordApp) {
     if let Some(error) = app.backstage_state.open_error.clone() {
         error_line(ui, &error);
     }
-    let actions = recent_list(ui, app);
+    let actions = recent_list(ui, app, false);
     run_actions(app, actions);
 }
 
-fn recent_list(ui: &mut Ui, app: &mut WordApp) -> Vec<StartAction> {
+fn recent_list(ui: &mut Ui, app: &mut WordApp, offer_open_when_empty: bool) -> Vec<StartAction> {
     // Older browser preferences can still contain names. Neither File page can reopen them (#7338).
     if app.browser_saves() {
         return Vec::new();
@@ -179,7 +178,7 @@ fn recent_list(ui: &mut Ui, app: &mut WordApp) -> Vec<StartAction> {
         .gap(Gap::Stack)
         .theme(ThemeScope::new().density(craft::theme::Size::Comfortable))
         .command_scope(StartRecentCommands::SCOPE)
-        .show(ui, |ui, cx| recent_rows(ui, cx, app))
+        .show(ui, |ui, cx| recent_rows(ui, cx, app, offer_open_when_empty))
         .inner
         .unwrap_or_default()
 }
@@ -205,20 +204,27 @@ fn recent_headers(ui: &mut Ui, date_width: f32, modified: &Label) {
     }
 }
 
-fn recent_rows(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp) -> Vec<StartAction> {
+fn recent_rows(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp, offer_open_when_empty: bool) -> Vec<StartAction> {
     let recent = super::recent::files(ui, app);
     let env = Env::of(ui);
     let words = env.words::<ShellWords>();
-    // A single collection has a label, not a tab switcher.
-    let mut badge = Badge::new(label("Recent")).variant(Variant::look(Emphasis::Solid, Tone::Accent));
-    let gap = env.tokens.space.gap.inline;
-    let size = badge.measure_in(ui, Proposal::Ideal) + egui::vec2(2.0 * gap, gap);
-    let (_, rect) = ui.allocate_space(egui::vec2(size.x.min(ui.available_width()), size.y));
-    let _ = badge.show_at(ui, rect);
+    // Clean section heading keeps single-CTA accent discipline on the Start Screen.
+    let _ = Text::new(label("Recent")).role(super::TypeRole::Heading).show(ui);
     if recent.is_empty() {
+        let mut actions = Vec::new();
         let empty = label("Documents you open will show up here.");
         let _ = Text::new(empty).shade(Shade::Muted).show(ui);
-        return Vec::new();
+        if offer_open_when_empty
+            && clicked(
+                &Button::new(label("Open a document…"))
+                    .icon(crate::icons::id("railOpen"))
+                    .id_salt("home-recent-open")
+                    .show(ui),
+            )
+        {
+            actions.push(StartAction::Open);
+        }
+        return actions;
     }
     let mut lead = cx.keep::<Option<PathBuf>>().clone().filter(|path| recent.iter().any(|f| &f.path == path));
     let mut actions = Vec::new();
