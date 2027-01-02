@@ -1234,7 +1234,10 @@ impl WordApp {
             // button does it ([`WordApp::make_default_app`]); scripts, the control channel and
             // MCP get an error.
             "ui.makeDefaultApp" => {
-                return Some(Err("changing the default app requires a user click in File › Options › General (disabled until WordStrike ships its own installer)".into()));
+                return Some(Err(
+                    "changing the default app requires a user click in File › Options › General (disabled until WordStrike ships its own installer)"
+                        .into(),
+                ));
             }
             "ui.discord" => {
                 self.canvas.open_url = Some("https://prowebdevsolutions.com".into());

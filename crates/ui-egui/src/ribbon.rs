@@ -127,12 +127,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
     let default_hidden_active =
         app.session.ribbon.ribbon_is_default() && wordcraft_engine::ribbon::DEFAULT_HIDDEN_TABS.contains(&app.ui.tab.as_str());
     let mut names: Vec<(String, bool)> = vec![("File".to_string(), false)];
-    names.extend(
-        user_tabs
-            .iter()
-            .filter(|e| !e.hidden || (default_hidden_active && e.name == app.ui.tab))
-            .map(|e| (e.name.clone(), e.custom)),
-    );
+    names.extend(user_tabs.iter().filter(|e| !e.hidden || (default_hidden_active && e.name == app.ui.tab)).map(|e| (e.name.clone(), e.custom)));
     for ct in contextual_tabs(&app.session) {
         if ct == "Outlining" {
             names.insert(1.min(names.len()), (ct.to_string(), false));

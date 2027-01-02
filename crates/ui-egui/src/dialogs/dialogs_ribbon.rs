@@ -909,10 +909,7 @@ mod tests {
         let all = commands(&a, ALL);
         for dead in crate::dialogs::DEAD_COMMANDS {
             assert!(all.iter().all(|(id, _)| *id != dead), "dead command {dead} leaked into Customize Ribbon picker");
-            assert!(
-                matching_commands(&a, ALL, dead).iter().all(|(id, _)| id != dead),
-                "dead command {dead} leaked into Customize Ribbon search"
-            );
+            assert!(matching_commands(&a, ALL, dead).iter().all(|(id, _)| id != dead), "dead command {dead} leaked into Customize Ribbon search");
         }
     }
 }

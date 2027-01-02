@@ -4,13 +4,8 @@ use crate::WordApp;
 
 /// Permanently dead, offline-refused, or no-op stub commands excluded from user pickers
 /// (Command Search, Customize Ribbon, Customize Quick Access Toolbar, and Customize Keyboard).
-pub(crate) const DEAD_COMMANDS: [&str; 5] = [
-    "references.researcher",
-    "design.effects",
-    "ui.checkForUpdates",
-    "help.checkForUpdates",
-    "ui.citations.provider",
-];
+pub(crate) const DEAD_COMMANDS: [&str; 5] =
+    ["references.researcher", "design.effects", "ui.checkForUpdates", "help.checkForUpdates", "ui.citations.provider"];
 
 /// Returns `true` for commands that are permanently dead/stubbed and must never appear in user UI.
 pub(crate) fn is_dead_command(id: &str) -> bool {
@@ -19,14 +14,8 @@ pub(crate) fn is_dead_command(id: &str) -> bool {
 
 /// The commands no search lists: language-pack commands need a pack selected in Language settings,
 /// and offline/no-op/disabled stub commands are excluded so Command Search stays 100% actionable.
-pub(crate) const NOT_IN_SEARCH: [&str; 6] = [
-    "proof.installPack",
-    "proof.removePack",
-    "references.researcher",
-    "design.effects",
-    "ui.checkForUpdates",
-    "help.checkForUpdates",
-];
+pub(crate) const NOT_IN_SEARCH: [&str; 6] =
+    ["proof.installPack", "proof.removePack", "references.researcher", "design.effects", "ui.checkForUpdates", "help.checkForUpdates"];
 
 /// What Search lists before anything is typed: common commands (#819).
 pub(crate) const SEARCH_SUGGESTIONS: [&str; 3] = ["review.spelling", "review.wordCount", "file.print"];

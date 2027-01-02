@@ -121,7 +121,8 @@ fn about_info_for(identity: crate::os_window::LaunchIdentity, commit: Option<&st
             AboutLink::new(tl!("Upstream base: github.com/storytold/wordcraft").to_string(), "https://github.com/storytold/wordcraft"),
         ])
         .built_with(
-            tl!("Based on WordCraft (MIT OR Apache-2.0, Copyright (c) 2026 ArtCraft Team and contributors). WordStrike adaptation by PWDS.").to_string(),
+            tl!("Based on WordCraft (MIT OR Apache-2.0, Copyright (c) 2026 ArtCraft Team and contributors). WordStrike adaptation by PWDS.")
+                .to_string(),
         )
 }
 

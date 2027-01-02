@@ -111,12 +111,7 @@ pub(super) fn home(ui: &mut Ui, app: &mut WordApp) {
         .section(StartPlace::AfterSections, |ui, _| {
             aligned(ui, |ui| {
                 let _ = Stack::new().fill_width().gap(Gap::Section).show(ui, |ui, _| {
-                    if clicked(
-                        &Button::new(label("More templates…"))
-                            .icon(crate::icons::id("railNew"))
-                            .id_salt("more-templates")
-                            .show(ui),
-                    ) {
+                    if clicked(&Button::new(label("More templates…")).icon(crate::icons::id("railNew")).id_salt("more-templates").show(ui)) {
                         actions.push(StartAction::MoreTemplates);
                     }
                     if app.ui.recent_shown() > 0 {
@@ -215,12 +210,7 @@ fn recent_rows(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp, offer_open_w
         let empty = label("Documents you open will show up here.");
         let _ = Text::new(empty).shade(Shade::Muted).show(ui);
         if offer_open_when_empty
-            && clicked(
-                &Button::new(label("Open a document…"))
-                    .icon(crate::icons::id("railOpen"))
-                    .id_salt("home-recent-open")
-                    .show(ui),
-            )
+            && clicked(&Button::new(label("Open a document…")).icon(crate::icons::id("railOpen")).id_salt("home-recent-open").show(ui))
         {
             actions.push(StartAction::Open);
         }

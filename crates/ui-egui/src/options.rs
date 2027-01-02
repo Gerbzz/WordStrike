@@ -797,8 +797,7 @@ impl PreferencesModel for OptionsModel<'_> {
         return crate::agents::page(self.app, ui);
         #[cfg(target_arch = "wasm32")]
         {
-            Text::new(tl!("Every command is available to scripts and AI agents via the WordStrike MCP server or the JSON control channel."))
-                .show(ui);
+            Text::new(tl!("Every command is available to scripts and AI agents via the WordStrike MCP server or the JSON control channel.")).show(ui);
             false
         }
     }

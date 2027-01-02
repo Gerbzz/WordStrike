@@ -47,12 +47,12 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/assets/wordstrike-editor-client.png"><img src="docs/assets/wordstrike-editor-client.png" width="100%" alt="WordStrike Midnight Obsidian dark theme desktop window showing the integrated title bar, ribbon, Inter typography tools, Styles gallery, and page canvas" /></a>
-      <br/><strong>Midnight Obsidian dark mode &amp; canvas</strong><br/>
+      <a href="docs/assets/wordstrike-editor-client.png"><img src="docs/assets/wordstrike-editor-client.png" width="100%" alt="WordStrike Matte Charcoal and PWDS Strike Orange dark theme workspace showing the integrated title bar, ribbon, Inter typography tools, Styles gallery, and page canvas" /></a>
+      <br/><strong>Matte Charcoal &amp; Strike Orange dark mode</strong><br/>
       Swappable <code>egui</code> / <code>eframe</code> front end backed by pure-Rust shaping (<code>harfrust</code> / <code>skrifa</code>), pagination, and <code>vello_cpu</code> rendering.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/assets/wordstrike-windows-frame.png"><img src="docs/assets/wordstrike-windows-frame.png" width="100%" alt="WordStrike Editorial Alabaster light theme desktop window showing the integrated single-bar title bar, ribbon, and sample document" /></a>
+      <a href="docs/assets/wordstrike-windows-frame.png"><img src="docs/assets/wordstrike-windows-frame.png" width="100%" alt="WordStrike Neutral Alabaster and PWDS Strike Orange light theme workspace showing the integrated single-bar title bar, ribbon, and sample document" /></a>
       <br/><strong>Integrated Windows desktop shell</strong><br/>
       Compiled as <code>wordstrike.exe</code> with embedded 7-size Windows PE icon resources, integrated single-bar Windows chrome, and isolated app identity.
     </td>

@@ -55,10 +55,7 @@ fn build_harness(app: WordApp, size: egui::Vec2) -> Harness<'static, E2eApp> {
     let mut h = Harness::builder()
         .with_size(size)
         .with_context_setup(|ctx| {
-            let spec = InstallSpec::new(
-                craft::host::target::ShellInfo::default(),
-                Arc::new(craft::ui::testing::windows::NoWindows),
-            );
+            let spec = InstallSpec::new(craft::host::target::ShellInfo::default(), Arc::new(craft::ui::testing::windows::NoWindows));
             craft::ui::shell::embed::install(ctx, spec, &wordcraft_ui_egui::ui_fonts(Lang::EN))
                 .expect("install craft runtime on headless E2E context");
         })
@@ -168,10 +165,7 @@ fn e2e_02_create_type_format_list_table_save_reopen_roundtrip() {
     assert!(text.contains("Quarterly Product Plan"), "title persisted: {text}");
     assert!(text.contains("Key Deliverables"), "heading persisted: {text}");
     assert!(text.contains("Ship WordStrike Impeccable polish"), "formatted bullet persisted: {text}");
-    assert!(
-        reopened.session.doc.body.iter().any(|b| matches!(&**b, wordcraft_doc::Block::Table(_))),
-        "inserted table persisted across save/reopen"
-    );
+    assert!(reopened.session.doc.body.iter().any(|b| matches!(&**b, wordcraft_doc::Block::Table(_))), "inserted table persisted across save/reopen");
 
     let _ = std::fs::remove_dir_all(dir);
 }
@@ -277,16 +271,9 @@ fn e2e_04_responsive_ribbon_non_overlap_and_styles_gallery_light_dark_dark_page(
                     .query_all_by_role(Role::Button)
                     .find(|n| n.accesskit_node().label().is_some_and(|l| l.contains("The Open Studio Handbook")))
                     .unwrap_or_else(|| panic!("{theme} {width}: document title button missing from title bar"));
-                assert!(
-                    title_btn.rect().width() >= 100.0,
-                    "{theme} {width}: document title collapsed too narrow: {:?}",
-                    title_btn.rect()
-                );
+                assert!(title_btn.rect().width() >= 100.0, "{theme} {width}: document title collapsed too narrow: {:?}", title_btn.rect());
                 let drawn = collect_drawn_text(&h.output().shapes);
-                assert!(
-                    drawn.iter().any(|t| t.contains("The Open Studio")),
-                    "{theme} {width}: document title text must be painted in the title bar"
-                );
+                assert!(drawn.iter().any(|t| t.contains("The Open Studio")), "{theme} {width}: document title text must be painted in the title bar");
             }
         }
     }
@@ -316,11 +303,9 @@ fn e2e_05_exhaustive_tabs_and_backstage_zero_dead_controls_and_zero_brand_leaks(
         let h = build_harness(app, egui::vec2(1440.0, 900.0));
 
         for dead in forbidden_dead_buttons {
-            let found = h.query_all(By::new().role(Role::Button)).find(|n| {
-                n.accesskit_node()
-                    .label()
-                    .is_some_and(|l| l.split_whitespace().collect::<Vec<_>>().join(" ") == dead)
-            });
+            let found = h
+                .query_all(By::new().role(Role::Button))
+                .find(|n| n.accesskit_node().label().is_some_and(|l| l.split_whitespace().collect::<Vec<_>>().join(" ") == dead));
             assert!(found.is_none(), "tab {tab}: forbidden dead/stub/deceptive button '{dead}' must not exist");
         }
 

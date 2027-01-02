@@ -1,15 +1,16 @@
-//! WordStrike's dedicated Light and Dark studio palette ("Editorial Cobalt & Slate").
+//! WordStrike's dedicated Light and Dark studio palette ("Spotify Matte Charcoal & PWDS Strike Orange").
 //!
-//! Replaces the generic flat gray ArtCraft/Word defaults with distinct tonal depth across
-//! canvas, chrome, ribbon band, and elevated panels while meeting WCAG AA contrast floors
-//! across text, captions, accents, and control borders in both modes.
+//! Dark mode uses strict Spotify Matte Neutral Charcoal (`#000000` deep void, `#121212` base,
+//! `#181818` panels & rails, `#242424` elevated cards & inputs, `#282828` hover, `#FFFFFF` primary
+//! ink, `#B3B3B3` muted ink — zero navy, slate-blue, or purple tint) paired with PWDS Strike Orange
+//! (`#F97316` primary accent, `#FB923C` bright hover, `#EA580C` active, `#000000` black ink on
+//! filled orange CTA buttons). Both modes meet WCAG AA+ contrast floors across text, captions,
+//! accents, and control borders.
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
 
-use craft::theme::{
-    ColorToken, ContrastIntent, ModePins, ModeSeeds, Pins, Rgba, Seeds, ShapeSeed, Status, ThemeDef, ThemeId, Variants,
-};
+use craft::theme::{ColorToken, ContrastIntent, ModePins, ModeSeeds, Pins, Rgba, Seeds, ShapeSeed, Status, ThemeDef, ThemeId, Variants};
 
 /// Cached WordStrike theme definition so `RootEnv::library_theme` reuses the same `Arc` identity.
 static WORDSTRIKE_THEME: OnceLock<Arc<ThemeDef>> = OnceLock::new();
@@ -26,25 +27,18 @@ fn build_theme() -> ThemeDef {
         name: "WordStrike".to_string(),
         version: 1,
         seeds: Seeds {
-            // Cool editorial slate neutral seed; PWDS Strike Cobalt accent; Ember warn.
-            neutral: Rgba::rgb(0x4A, 0x55, 0x68),
-            accent: Rgba::rgb(0x25, 0x63, 0xEB),
+            // Pure achromatic neutral seed (R == G == B, zero navy/slate/purple tint); PWDS Strike Orange accent.
+            neutral: Rgba::rgb(0x73, 0x73, 0x73),
+            accent: Rgba::rgb(0xF9, 0x73, 0x16),
             status: Status {
-                good: Rgba::rgb(0x16, 0x80, 0x4E),
-                warn: Rgba::rgb(0xD9, 0x5B, 0x16),
+                good: Rgba::rgb(0x16, 0xA3, 0x4A),
+                warn: Rgba::rgb(0xF5, 0x9E, 0x0B),
                 bad: Rgba::rgb(0xDC, 0x26, 0x26),
-                info: Rgba::rgb(0x25, 0x63, 0xEB),
+                info: Rgba::rgb(0xF9, 0x73, 0x16),
             },
         },
         mode_seeds: ModeSeeds::default(),
-        shape: Some(ShapeSeed {
-            radius: None,
-            radius_offset: None,
-            button_radius: Some(5.0),
-            edge: None,
-            knob: None,
-            wells: None,
-        }),
+        shape: Some(ShapeSeed { radius: None, radius_offset: None, button_radius: Some(5.0), edge: None, knob: None, wells: None }),
         variants: Variants::Both,
         pins: ModePins { light: light_pins(), dark: dark_pins() },
         high_contrast: ModePins::default(),
@@ -54,110 +48,115 @@ fn build_theme() -> ThemeDef {
     }
 }
 
-/// Light mode: Editorial Alabaster & Strike Cobalt — crisp figure-ground separation between
-/// cool-slate desk canvas, tinted top chrome, airy ribbon band, and pure-white document sheets.
+/// Light mode: Neutral Alabaster & PWDS Strike Orange — crisp figure-ground separation between
+/// neutral desk canvas, clean top chrome, airy ribbon band, pure-white document sheets, and
+/// Strike Orange CTAs with black ink.
 fn light_pins() -> Pins {
     use ColorToken as T;
     Pins::from_iter([
-        // Tinted architectural surfaces (distinct depth steps, never flat undifferentiated gray).
-        (T::SurfaceCanvas, Rgba::rgb(0xDC, 0xE2, 0xEC)),
-        (T::SurfaceChrome, Rgba::rgb(0xE8, 0xED, 0xF5)),
-        (T::SurfaceBackground, Rgba::rgb(0xF4, 0xF7, 0xFB)),
+        // Pure neutral alabaster surfaces (distinct depth steps, zero blue/purple tint).
+        (T::SurfaceCanvas, Rgba::rgb(0xE4, 0xE4, 0xE4)),
+        (T::SurfaceChrome, Rgba::rgb(0xEF, 0xEF, 0xEF)),
+        (T::SurfaceBackground, Rgba::rgb(0xF7, 0xF7, 0xF7)),
         (T::SurfacePanel, Rgba::rgb(0xFF, 0xFF, 0xFF)),
         (T::SurfaceRaised, Rgba::rgb(0xFF, 0xFF, 0xFF)),
-        (T::SurfaceSunken, Rgba::rgb(0xEB, 0xF0, 0xF7)),
-        (T::SurfaceTitle, Rgba::rgb(0xE8, 0xED, 0xF5)),
-        // High-legibility ink ladder (muted/faint/disabled meet strict legibility expectations).
-        (T::TextNormal, Rgba::rgb(0x11, 0x18, 0x27)),
-        (T::TextMuted, Rgba::rgb(0x33, 0x41, 0x55)),
-        (T::TextFaint, Rgba::rgb(0x47, 0x55, 0x69)),
-        (T::TextDisabled, Rgba::rgb(0x64, 0x74, 0x8B)),
-        (T::TextOnAccent, Rgba::rgb(0xFF, 0xFF, 0xFF)),
-        (T::TextOnStrong, Rgba::rgb(0xFF, 0xFF, 0xFF)),
-        // Crisp cool-slate rules & accessible >= 3.5:1 control edges.
-        (T::LineBorder, Rgba::rgb(0xC5, 0xCF, 0xDF)),
-        (T::LineDivider, Rgba::rgb(0xD3, 0xDC, 0xE8)),
-        (T::LineControlEdge, Rgba::rgb(0x64, 0x74, 0x8B)),
-        (T::LineFocus, Rgba::rgb(0x1D, 0x4E, 0xD8)),
-        // Strike Cobalt accent & deep Backstage brand rail.
-        (T::AccentSolid, Rgba::rgb(0x1D, 0x4E, 0xD8)),
-        (T::AccentHover, Rgba::rgb(0x1A, 0x44, 0xBE)),
-        (T::AccentPressed, Rgba::rgb(0x15, 0x38, 0x9E)),
-        (T::AccentStrong, Rgba::rgb(0x18, 0x42, 0xB8)),
-        (T::AccentStrongHover, Rgba::rgb(0x14, 0x37, 0x9C)),
-        (T::AccentStrongPressed, Rgba::rgb(0x10, 0x2C, 0x80)),
-        (T::AccentSoft, Rgba::rgb(0xDB, 0xE6, 0xFC)),
-        (T::AccentBorder, Rgba::rgb(0x93, 0xB4, 0xF5)),
-        (T::AccentText, Rgba::rgb(0x16, 0x3D, 0xA8)),
-        // Harmonized cobalt-tinted interaction states.
-        (T::StateHover, Rgba::rgb(0xDC, 0xE4, 0xF2)),
-        (T::StatePressed, Rgba::rgb(0xCB, 0xD6, 0xEA)),
-        (T::StateSelected, Rgba::rgb(0xD4, 0xE2, 0xFA)),
-        (T::StateSelectedHover, Rgba::rgb(0xC3, 0xD6, 0xF8)),
+        (T::SurfaceSunken, Rgba::rgb(0xF0, 0xF0, 0xF0)),
+        (T::SurfaceTitle, Rgba::rgb(0xEF, 0xEF, 0xEF)),
+        // High-legibility neutral ink ladder.
+        (T::TextNormal, Rgba::rgb(0x12, 0x12, 0x12)),
+        (T::TextMuted, Rgba::rgb(0x40, 0x40, 0x40)),
+        (T::TextFaint, Rgba::rgb(0x59, 0x59, 0x59)),
+        (T::TextDisabled, Rgba::rgb(0x73, 0x73, 0x73)),
+        (T::TextOnAccent, Rgba::rgb(0x00, 0x00, 0x00)),
+        (T::TextOnStrong, Rgba::rgb(0x00, 0x00, 0x00)),
+        // Crisp neutral rules & accessible >= 3.5:1 control edges.
+        (T::LineBorder, Rgba::rgb(0xD4, 0xD4, 0xD4)),
+        (T::LineDivider, Rgba::rgb(0xE0, 0xE0, 0xE0)),
+        (T::LineControlEdge, Rgba::rgb(0x73, 0x73, 0x73)),
+        (T::LineFocus, Rgba::rgb(0xEA, 0x58, 0x0C)),
+        // PWDS Strike Orange accent & black-on-orange primary CTAs.
+        (T::AccentSolid, Rgba::rgb(0xEA, 0x58, 0x0C)),
+        (T::AccentHover, Rgba::rgb(0xF9, 0x73, 0x16)),
+        (T::AccentPressed, Rgba::rgb(0xD9, 0x4F, 0x08)),
+        (T::AccentStrong, Rgba::rgb(0xF9, 0x73, 0x16)),
+        (T::AccentStrongHover, Rgba::rgb(0xFB, 0x92, 0x3C)),
+        (T::AccentStrongPressed, Rgba::rgb(0xEA, 0x58, 0x0C)),
+        (T::AccentSoft, Rgba::rgb(0xFF, 0xED, 0xD5)),
+        (T::AccentBorder, Rgba::rgb(0xEA, 0x58, 0x0C)),
+        (T::AccentText, Rgba::rgb(0xB8, 0x3D, 0x04)),
+        (T::AccentOnSoft, Rgba::rgb(0x9A, 0x34, 0x12)),
+        // Neutral matte interaction states.
+        (T::StateHover, Rgba::rgb(0xE8, 0xE8, 0xE8)),
+        (T::StatePressed, Rgba::rgb(0xDC, 0xDC, 0xDC)),
+        (T::StateSelected, Rgba::rgb(0xE2, 0xE2, 0xE2)),
+        (T::StateSelectedHover, Rgba::rgb(0xD6, 0xD6, 0xD6)),
     ])
 }
 
-/// Dark mode: Midnight Obsidian & Strike Cobalt — deep slate-obsidian workspace anchored to
-/// PWDS brand surfaces with luminous sky-cobalt accents and crisp off-white legibility.
+/// Dark mode: Spotify Matte Neutral Charcoal & PWDS Strike Orange — zero navy, slate-blue, or
+/// purple tint across every surface, divider, and state fill, paired with `#F97316` Strike Orange
+/// accents and `#000000` black ink on filled orange CTA buttons.
 fn dark_pins() -> Pins {
     use ColorToken as T;
     Pins::from_iter([
-        // Stepped midnight-obsidian surfaces (genuine visual depth across canvas, chrome, ribbon, panels).
-        (T::SurfaceCanvas, Rgba::rgb(0x0C, 0x10, 0x18)),
-        (T::SurfaceChrome, Rgba::rgb(0x13, 0x19, 0x26)),
-        (T::SurfaceBackground, Rgba::rgb(0x19, 0x21, 0x30)),
-        (T::SurfacePanel, Rgba::rgb(0x1F, 0x29, 0x3B)),
-        (T::SurfaceRaised, Rgba::rgb(0x27, 0x34, 0x4B)),
-        (T::SurfaceSunken, Rgba::rgb(0x10, 0x16, 0x22)),
-        (T::SurfaceTitle, Rgba::rgb(0x13, 0x19, 0x26)),
-        // Calm warm off-white ink ladder with WCAG AA+ contrast on every dark surface.
-        (T::TextNormal, Rgba::rgb(0xF1, 0xF5, 0xF9)),
-        (T::TextMuted, Rgba::rgb(0xCB, 0xD5, 0xE1)),
-        (T::TextFaint, Rgba::rgb(0x98, 0xA8, 0xBE)),
-        (T::TextDisabled, Rgba::rgb(0x6E, 0x7E, 0x96)),
-        (T::TextOnAccent, Rgba::rgb(0x0B, 0x12, 0x20)),
-        (T::TextOnStrong, Rgba::rgb(0xFF, 0xFF, 0xFF)),
-        // Refined midnight borders & >= 3.5:1 control edges.
-        (T::LineBorder, Rgba::rgb(0x2D, 0x3A, 0x52)),
-        (T::LineDivider, Rgba::rgb(0x26, 0x32, 0x47)),
-        (T::LineControlEdge, Rgba::rgb(0x6F, 0x83, 0xA3)),
-        (T::LineFocus, Rgba::rgb(0x60, 0xA5, 0xFA)),
-        // Luminous sky-cobalt icons/rings + deep royal-cobalt primary fill & Backstage rail.
-        (T::AccentSolid, Rgba::rgb(0x60, 0xA5, 0xFA)),
-        (T::AccentHover, Rgba::rgb(0x7C, 0xB8, 0xFC)),
-        (T::AccentPressed, Rgba::rgb(0x93, 0xC5, 0xFD)),
-        (T::AccentStrong, Rgba::rgb(0x1E, 0x4E, 0xD8)),
-        (T::AccentStrongHover, Rgba::rgb(0x1A, 0x44, 0xBF)),
-        (T::AccentStrongPressed, Rgba::rgb(0x16, 0x38, 0xA1)),
-        (T::AccentSoft, Rgba::rgb(0x1E, 0x33, 0x58)),
-        (T::AccentBorder, Rgba::rgb(0x3B, 0x82, 0xF6)),
-        (T::AccentText, Rgba::rgb(0x93, 0xC5, 0xFD)),
-        // Subtle cobalt-slate interaction states.
-        (T::StateHover, Rgba::rgb(0x26, 0x33, 0x4A)),
-        (T::StatePressed, Rgba::rgb(0x30, 0x40, 0x5C)),
-        (T::StateSelected, Rgba::rgb(0x1F, 0x36, 0x5E)),
-        (T::StateSelectedHover, Rgba::rgb(0x27, 0x42, 0x72)),
+        // Spotify Matte Neutral Charcoal surfaces (strictly achromatic R == G == B).
+        (T::SurfaceCanvas, Rgba::rgb(0x00, 0x00, 0x00)), // #000000 deep void (pasteboard & Start backdrop)
+        (T::SurfaceChrome, Rgba::rgb(0x0C, 0x0C, 0x0C)), // #0C0C0C ultra-matte title bar, rulers, status bar
+        (T::SurfaceBackground, Rgba::rgb(0x12, 0x12, 0x12)), // #121212 Spotify base (tab strip, Backstage body)
+        (T::SurfacePanel, Rgba::rgb(0x18, 0x18, 0x18)),  // #181818 panels, rails, dialogs, menus, side panes
+        (T::SurfaceRaised, Rgba::rgb(0x24, 0x24, 0x24)), // #242424 elevated cards & ribbon body lift
+        (T::SurfaceSunken, Rgba::rgb(0x24, 0x24, 0x24)), // #242424 elevated inputs, search bar, dropdowns
+        (T::SurfaceTitle, Rgba::rgb(0x12, 0x12, 0x12)),  // #121212 dialog header strip
+        // Crisp matte neutral ink ladder (#FFFFFF primary, #B3B3B3 muted, AA+ on every dark surface).
+        (T::TextNormal, Rgba::rgb(0xFF, 0xFF, 0xFF)),   // #FFFFFF primary ink
+        (T::TextMuted, Rgba::rgb(0xB3, 0xB3, 0xB3)),    // #B3B3B3 muted ink
+        (T::TextFaint, Rgba::rgb(0x9E, 0x9E, 0x9E)),    // #9E9E9E faint/placeholder (>= 4.7:1 on #333333)
+        (T::TextDisabled, Rgba::rgb(0x6E, 0x6E, 0x6E)), // #6E6E6E disabled
+        (T::TextOnAccent, Rgba::rgb(0x00, 0x00, 0x00)), // #000000 black ink on Strike Orange
+        (T::TextOnStrong, Rgba::rgb(0x00, 0x00, 0x00)), // #000000 black ink on filled orange CTA buttons
+        // Pure neutral charcoal borders & >= 3.4:1 control edges.
+        (T::LineBorder, Rgba::rgb(0x33, 0x33, 0x33)),
+        (T::LineDivider, Rgba::rgb(0x2A, 0x2A, 0x2A)),
+        (T::LineControlEdge, Rgba::rgb(0x76, 0x76, 0x76)),
+        (T::LineFocus, Rgba::rgb(0xFB, 0x92, 0x3C)),
+        // PWDS Strike Orange accent hierarchy (#F97316 primary, #FB923C bright hover, #EA580C active).
+        (T::AccentSolid, Rgba::rgb(0xF9, 0x73, 0x16)),
+        (T::AccentHover, Rgba::rgb(0xFB, 0x92, 0x3C)),
+        (T::AccentPressed, Rgba::rgb(0xEA, 0x58, 0x0C)),
+        (T::AccentStrong, Rgba::rgb(0xF9, 0x73, 0x16)),
+        (T::AccentStrongHover, Rgba::rgb(0xFB, 0x92, 0x3C)),
+        (T::AccentStrongPressed, Rgba::rgb(0xEA, 0x58, 0x0C)),
+        (T::AccentSoft, Rgba::rgb(0x2E, 0x1D, 0x11)),
+        (T::AccentBorder, Rgba::rgb(0xF9, 0x73, 0x16)),
+        (T::AccentText, Rgba::rgb(0xFB, 0x92, 0x3C)),
+        (T::AccentOnSoft, Rgba::rgb(0xFB, 0x92, 0x3C)),
+        // Pure matte neutral interaction states (#282828 Spotify hover).
+        (T::StateHover, Rgba::rgb(0x28, 0x28, 0x28)),
+        (T::StatePressed, Rgba::rgb(0x33, 0x33, 0x33)),
+        (T::StateSelected, Rgba::rgb(0x2C, 0x2C, 0x2C)),
+        (T::StateSelectedHover, Rgba::rgb(0x36, 0x36, 0x36)),
     ])
 }
 
 #[cfg(test)]
 mod tests {
-    use craft::theme::{Appearance, Contrast, Mode, Size, TextSize, contrast_ratio, resolve};
+    use craft::theme::{Appearance, Contrast, Mode, Rgba, Size, TextSize, contrast_ratio, resolve};
 
     use super::wordstrike_theme;
+
+    fn assert_achromatic(name: &str, c: Rgba) {
+        assert_eq!(c.0[0], c.0[1], "{name} must be neutral charcoal (no tint): {c:?}");
+        assert_eq!(c.0[1], c.0[2], "{name} must be neutral charcoal (no tint): {c:?}");
+    }
 
     #[test]
     fn wordstrike_theme_meets_wcag_aa_and_has_distinct_surface_depth_in_both_modes() {
         let theme = wordstrike_theme();
         for mode in [Mode::Light, Mode::Dark] {
-            let appearance = Appearance {
-                mode,
-                contrast: Contrast::Standard,
-                size: Size::Compact,
-                text_size: TextSize::Small,
-                reduced_motion: false,
-            };
+            let appearance =
+                Appearance { mode, contrast: Contrast::Standard, size: Size::Compact, text_size: TextSize::Small, reduced_motion: false };
             let resolved = resolve(&theme, appearance, None);
+            assert!(resolved.warnings.is_empty(), "{mode:?} contrast warnings: {:?}", resolved.warnings);
             let c = &resolved.tokens.color;
 
             // Surface depth: canvas, chrome, background, and panel must not collapse into one flat fill.
@@ -177,10 +176,14 @@ mod tests {
                 assert!(accent >= 4.5, "{mode:?} accent.text on {name} below AA: {accent:.2}:1");
             }
 
-            // Primary CTA / Backstage brand rail contrast >= 4.5:1.
+            // Primary CTA contrast >= 4.5:1 across rest, hover, and pressed states.
             let on_strong = contrast_ratio(c.text.on_strong, c.accent.strong);
+            let on_strong_hover = contrast_ratio(c.text.on_strong, c.accent.strong_hover);
+            let on_strong_pressed = contrast_ratio(c.text.on_strong, c.accent.strong_pressed);
             let on_accent = contrast_ratio(c.text.on_accent, c.accent.solid);
             assert!(on_strong >= 4.5, "{mode:?} text.on_strong on accent.strong below AA: {on_strong:.2}:1");
+            assert!(on_strong_hover >= 4.5, "{mode:?} text.on_strong on accent.strong_hover below AA: {on_strong_hover:.2}:1");
+            assert!(on_strong_pressed >= 4.5, "{mode:?} text.on_strong on accent.strong_pressed below AA: {on_strong_pressed:.2}:1");
             assert!(on_accent >= 4.5, "{mode:?} text.on_accent on accent.solid below AA: {on_accent:.2}:1");
 
             // Control borders >= 3.0:1 against panel/background.
@@ -189,5 +192,60 @@ mod tests {
             assert!(edge_bg >= 3.0, "{mode:?} line.control_edge on background below 3:1: {edge_bg:.2}:1");
             assert!(edge_panel >= 3.0, "{mode:?} line.control_edge on panel below 3:1: {edge_panel:.2}:1");
         }
+    }
+
+    #[test]
+    fn dark_theme_uses_spotify_matte_charcoal_and_pwds_strike_orange() {
+        let theme = wordstrike_theme();
+        let resolved = resolve(
+            &theme,
+            Appearance { mode: Mode::Dark, contrast: Contrast::Standard, size: Size::Compact, text_size: TextSize::Small, reduced_motion: false },
+            None,
+        );
+        let c = &resolved.tokens.color;
+
+        // Exact Spotify Matte Neutral Charcoal surface & ink anchors.
+        assert_eq!(c.surface.canvas, Rgba::rgb(0x00, 0x00, 0x00));
+        assert_eq!(c.surface.background, Rgba::rgb(0x12, 0x12, 0x12));
+        assert_eq!(c.surface.panel, Rgba::rgb(0x18, 0x18, 0x18));
+        assert_eq!(c.surface.raised, Rgba::rgb(0x24, 0x24, 0x24));
+        assert_eq!(c.surface.sunken, Rgba::rgb(0x24, 0x24, 0x24));
+        assert_eq!(c.state.hover, Rgba::rgb(0x28, 0x28, 0x28));
+        assert_eq!(c.text.normal, Rgba::rgb(0xFF, 0xFF, 0xFF));
+        assert_eq!(c.text.muted, Rgba::rgb(0xB3, 0xB3, 0xB3));
+
+        // Zero navy, slate-blue, or purple tint across all neutral charcoal tokens.
+        for (name, color) in [
+            ("surface.canvas", c.surface.canvas),
+            ("surface.chrome", c.surface.chrome),
+            ("surface.background", c.surface.background),
+            ("surface.panel", c.surface.panel),
+            ("surface.raised", c.surface.raised),
+            ("surface.sunken", c.surface.sunken),
+            ("surface.title", c.surface.title),
+            ("text.normal", c.text.normal),
+            ("text.muted", c.text.muted),
+            ("text.faint", c.text.faint),
+            ("text.disabled", c.text.disabled),
+            ("line.border", c.line.border),
+            ("line.divider", c.line.divider),
+            ("line.control_edge", c.line.control_edge),
+            ("state.hover", c.state.hover),
+            ("state.pressed", c.state.pressed),
+            ("state.selected", c.state.selected),
+            ("state.selected_hover", c.state.selected_hover),
+        ] {
+            assert_achromatic(name, color);
+        }
+
+        // Exact PWDS Strike Orange accent & black ink on filled orange CTAs.
+        assert_eq!(c.accent.solid, Rgba::rgb(0xF9, 0x73, 0x16));
+        assert_eq!(c.accent.hover, Rgba::rgb(0xFB, 0x92, 0x3C));
+        assert_eq!(c.accent.pressed, Rgba::rgb(0xEA, 0x58, 0x0C));
+        assert_eq!(c.accent.strong, Rgba::rgb(0xF9, 0x73, 0x16));
+        assert_eq!(c.accent.strong_hover, Rgba::rgb(0xFB, 0x92, 0x3C));
+        assert_eq!(c.accent.strong_pressed, Rgba::rgb(0xEA, 0x58, 0x0C));
+        assert_eq!(c.text.on_strong, Rgba::rgb(0x00, 0x00, 0x00));
+        assert_eq!(c.text.on_accent, Rgba::rgb(0x00, 0x00, 0x00));
     }
 }

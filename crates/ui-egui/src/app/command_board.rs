@@ -158,10 +158,8 @@ impl CommandStatesCache {
             .map(|id| (id, CommandRef::new(id), None))
             .collect();
         let unimplemented = unimplemented_catalog_commands(&registry).map(|(id, ..)| (id, CommandRef::new(id), None)).collect();
-        let dialog_commands = ["commands", "help", "about"]
-            .into_iter()
-            .map(|name| (CommandRef::with_params("ui.dialog", json!({"name": name})), None))
-            .collect();
+        let dialog_commands =
+            ["commands", "help", "about"].into_iter().map(|name| (CommandRef::with_params("ui.dialog", json!({"name": name})), None)).collect();
         let unavailable_hint = crate::widgets::command_hint("", "", Some("")).map(Arc::from);
         CommandStatesCache { registry, lang, registered, ui_commands, unimplemented, dialog_commands, unavailable_hint, hints: HashMap::new() }
     }
@@ -244,11 +242,10 @@ impl WordApp {
             // (the engine reserves it, `engine/src/keymap.rs`). A tie in the application scope goes to the first
             // command in catalog order, so this one entry comes first; the other interface commands come last.
             {
-                let mut def = CommandDef::new(CommandRef::with_params("ui.dialog", json!({"name": "commands"})), tl!("Search Commands"), Scope::app())
-                    .with_path(vec!["Help".to_owned(), "Help".to_owned()]);
-                if !mac
-                    && let Ok(binding) = Binding::parse("Alt+Q")
-                {
+                let mut def =
+                    CommandDef::new(CommandRef::with_params("ui.dialog", json!({"name": "commands"})), tl!("Search Commands"), Scope::app())
+                        .with_path(vec!["Help".to_owned(), "Help".to_owned()]);
+                if !mac && let Ok(binding) = Binding::parse("Alt+Q") {
                     def = def.with_default(binding);
                 }
                 defs.push(def);

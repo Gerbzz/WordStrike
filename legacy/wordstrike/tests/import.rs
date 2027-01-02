@@ -15,9 +15,7 @@ fn rewrite_document_xml(change: impl FnOnce(String) -> String) -> Vec<u8> {
         if name == "word/document.xml" {
             bytes = change.take().unwrap()(String::from_utf8(bytes).unwrap()).into_bytes();
         }
-        output
-            .start_file(name, SimpleFileOptions::default())
-            .unwrap();
+        output.start_file(name, SimpleFileOptions::default()).unwrap();
         output.write_all(&bytes).unwrap();
     }
     output.finish().unwrap().into_inner()
@@ -29,16 +27,8 @@ fn real_docx_preserves_embedded_png_by_relationship() {
     let image = include_bytes!("../../../fixtures/wordstrike/blue-chart.png");
     let preview = preview_docx(bytes).unwrap();
     assert!(preview.applicable, "{:?}", preview.issues);
-    assert!(
-        preview.issues.iter().all(|issue| !issue.blocking),
-        "{:?}",
-        preview.issues
-    );
-    assert!(
-        preview.candidate.blocks.iter().any(|block| {
-            matches!(block, Block::Heading { level: 1, text } if text == "Findings")
-        })
-    );
+    assert!(preview.issues.iter().all(|issue| !issue.blocking), "{:?}", preview.issues);
+    assert!(preview.candidate.blocks.iter().any(|block| { matches!(block, Block::Heading { level: 1, text } if text == "Findings") }));
     let asset = preview
         .candidate
         .blocks
@@ -59,12 +49,7 @@ fn tracked_changes_require_resolution_before_import_mutates_source() {
     let bytes = include_bytes!("../../../fixtures/wordstrike/tracked-change.docx");
     let preview = preview_docx(bytes).unwrap();
     assert!(!preview.applicable);
-    assert!(
-        preview
-            .issues
-            .iter()
-            .any(|issue| issue.kind == "tracked-changes" && issue.blocking)
-    );
+    assert!(preview.issues.iter().any(|issue| issue.kind == "tracked-changes" && issue.blocking));
     let mut document = Document::default();
     document.blocks.push(Block::plain("Keep original"));
     assert!(document.apply_import(preview).is_err());
@@ -76,30 +61,15 @@ fn unresolved_image_relationship_is_a_blocking_preview_issue() {
     let bytes = include_bytes!("../../../fixtures/wordstrike/missing-image.docx");
     let preview = preview_docx(bytes).unwrap();
     assert!(!preview.applicable);
-    assert!(
-        preview
-            .issues
-            .iter()
-            .any(|issue| issue.kind == "image" && issue.blocking)
-    );
+    assert!(preview.issues.iter().any(|issue| issue.kind == "image" && issue.blocking));
 }
 
 #[test]
 fn mixed_text_and_drawing_run_is_blocked_without_replacing_document() {
-    let bytes = rewrite_document_xml(|xml| {
-        xml.replace(
-            "<w:r><w:drawing>",
-            "<w:r><w:t>Text before image</w:t><w:drawing>",
-        )
-    });
+    let bytes = rewrite_document_xml(|xml| xml.replace("<w:r><w:drawing>", "<w:r><w:t>Text before image</w:t><w:drawing>"));
     let preview = preview_docx(&bytes).unwrap();
     assert!(!preview.applicable);
-    assert!(
-        preview
-            .issues
-            .iter()
-            .any(|issue| issue.kind == "mixed-paragraph" && issue.blocking)
-    );
+    assert!(preview.issues.iter().any(|issue| issue.kind == "mixed-paragraph" && issue.blocking));
     let mut document = Document::default();
     document.blocks.push(Block::plain("Keep original"));
     assert!(document.apply_import(preview).is_err());
@@ -111,53 +81,30 @@ fn legacy_picture_and_unmapped_drawing_are_blocked() {
     let original = rewrite_document_xml(|xml| {
         let start = xml.find("<w:body>").unwrap() + "<w:body>".len();
         let end = xml.find("</w:body>").unwrap();
-        format!(
-            "{}<w:p><w:r><w:pict><w:shape/></w:pict></w:r></w:p>{}",
-            &xml[..start],
-            &xml[end..]
-        )
+        format!("{}<w:p><w:r><w:pict><w:shape/></w:pict></w:r></w:p>{}", &xml[..start], &xml[end..])
     });
     let preview = preview_docx(&original).unwrap();
     assert!(!preview.applicable);
-    assert!(
-        preview
-            .issues
-            .iter()
-            .any(|issue| issue.kind == "legacy-image" && issue.blocking)
-    );
+    assert!(preview.issues.iter().any(|issue| issue.kind == "legacy-image" && issue.blocking));
     let drawing = rewrite_document_xml(|xml| {
         let start = xml.find("<w:body>").unwrap() + "<w:body>".len();
         let end = xml.find("</w:body>").unwrap();
-        format!(
-            "{}<w:p><w:r><w:drawing><w:shape/></w:drawing></w:r></w:p>{}",
-            &xml[..start],
-            &xml[end..]
-        )
+        format!("{}<w:p><w:r><w:drawing><w:shape/></w:drawing></w:r></w:p>{}", &xml[..start], &xml[end..])
     });
     let preview = preview_docx(&drawing).unwrap();
     assert!(!preview.applicable);
-    assert!(
-        preview
-            .issues
-            .iter()
-            .any(|issue| issue.kind == "drawing" && issue.blocking)
-    );
+    assert!(preview.issues.iter().any(|issue| issue.kind == "drawing" && issue.blocking));
 }
 
 #[test]
 fn valid_image_plus_unsupported_second_drawing_is_blocked() {
     let bytes = rewrite_document_xml(|xml| {
         assert!(xml.contains("</w:drawing></w:r></w:p>"));
-        xml.replace(
-            "</w:drawing></w:r></w:p>",
-            "</w:drawing></w:r><w:r><w:drawing><w:shape/></w:drawing></w:r></w:p>",
-        )
+        xml.replace("</w:drawing></w:r></w:p>", "</w:drawing></w:r><w:r><w:drawing><w:shape/></w:drawing></w:r></w:p>")
     });
     let preview = preview_docx(&bytes).unwrap();
     assert!(!preview.applicable);
-    assert!(preview.issues.iter().any(|issue| {
-        issue.kind == "drawing" && issue.blocking && issue.detail.contains("Drawing 2")
-    }));
+    assert!(preview.issues.iter().any(|issue| { issue.kind == "drawing" && issue.blocking && issue.detail.contains("Drawing 2") }));
     let mut document = Document::default();
     document.blocks.push(Block::plain("Keep original"));
     assert!(document.apply_import(preview).is_err());
@@ -167,26 +114,11 @@ fn valid_image_plus_unsupported_second_drawing_is_blocked() {
 #[test]
 fn tracked_run_and_paragraph_format_revisions_are_blocked() {
     for bytes in [
-        rewrite_document_xml(|xml| {
-            xml.replace(
-                "<w:rPr><w:b/></w:rPr>",
-                "<w:rPr><w:b/><w:rPrChange w:id=\"1\"/></w:rPr>",
-            )
-        }),
-        rewrite_document_xml(|xml| {
-            xml.replace(
-                "<w:pStyle w:val=\"Title\"/>",
-                "<w:pStyle w:val=\"Title\"/><w:pPrChange w:id=\"2\"/>",
-            )
-        }),
+        rewrite_document_xml(|xml| xml.replace("<w:rPr><w:b/></w:rPr>", "<w:rPr><w:b/><w:rPrChange w:id=\"1\"/></w:rPr>")),
+        rewrite_document_xml(|xml| xml.replace("<w:pStyle w:val=\"Title\"/>", "<w:pStyle w:val=\"Title\"/><w:pPrChange w:id=\"2\"/>")),
     ] {
         let preview = preview_docx(&bytes).unwrap();
         assert!(!preview.applicable);
-        assert!(
-            preview
-                .issues
-                .iter()
-                .any(|issue| issue.kind == "tracked-changes" && issue.blocking)
-        );
+        assert!(preview.issues.iter().any(|issue| issue.kind == "tracked-changes" && issue.blocking));
     }
 }

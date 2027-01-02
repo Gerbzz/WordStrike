@@ -862,11 +862,8 @@ fn main() -> eframe::Result {
     // title bar on Windows/macOS/desktop Linux rather than stacking a redundant OS title bar
     // above the custom strip (users can still opt into native chrome via WORDSTRIKE_TITLEBAR=system).
     let window_backend = if x11 { craft::window::policy::Backend::X11 } else { craft::window::policy::Backend::from_env() };
-    let frame_decision = craft::window::policy::decide_for(
-        craft::window::Prefix::new("WORDSTRIKE"),
-        window_backend,
-        craft::window::policy::TitleBarPref::Integrated,
-    );
+    let frame_decision =
+        craft::window::policy::decide_for(craft::window::Prefix::new("WORDSTRIKE"), window_backend, craft::window::policy::TitleBarPref::Integrated);
     options.viewport = craft::window::policy::apply(options.viewport, &frame_decision.frame);
     // What the OS asks of a running app arrives here; its wake repaints once the window exists.
     let repaint: Arc<OnceLock<egui::Context>> = Arc::new(OnceLock::new());

@@ -13,13 +13,13 @@ use std::cell::Cell;
 use craft::behavior::{Flow, IconId};
 use craft::keymap::CommandRef;
 use craft::theme::variant::Tone;
-use craft::theme::{CustomVariant, RadiusStep, Rgba, States, Tokens, Variant, VariantLook};
+use craft::theme::{CustomVariant, Mode, RadiusStep, Rgba, States, Tokens, Variant, VariantLook};
 use craft::ui::buttons::icon_button::IconButtonStyleKey;
 use craft::ui::buttons::{Button, ControlPlace, IconButton};
 use craft::ui::contract::{
     BodyCx, CollectionEvent, Commands as _, Gap, LeastWidth, Pad, Props as _, Scroll, Show as _, ShowContainer as _, Sizing, clicked,
 };
-use craft::ui::display::Text;
+use craft::ui::display::{Divider, Text};
 use craft::ui::layout_components::{Row, Stack};
 use craft::ui::notices::Notice;
 use craft::ui::primitives::{Glyph, HAlign, IconSpec, paint_icon};
@@ -194,11 +194,15 @@ pub(crate) fn show(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp) {
     let current = app.ui.backstage_page.clone();
     let show_discord = app.ui.show_discord;
     // The row starts at the reading start, so the side menu is at the right in a mirrored interface.
-    let _ = Row::new().fill().show(ui, |ui, _| {
-        side_menu(ui, band, &current, has_document, show_discord, &choice);
+    let dark_rail = Env::of(ui).view().mode() == Mode::Dark;
+    let _ = Row::new().fill().gap(Gap::None).show(ui, |ui, _| {
+        side_menu(ui, band, &current, has_document, show_discord, dark_rail, &choice);
+        if dark_rail {
+            Divider::vertical().show(ui);
+        }
         let print = current == "print";
-        let is_home = current == "home"
-            || !matches!(current.as_str(), "new" | "open" | "saveAs" | "info" | "recover" | "print" | "export" | "options");
+        let is_home =
+            current == "home" || !matches!(current.as_str(), "new" | "open" | "saveAs" | "info" | "recover" | "print" | "export" | "options");
         // Home mounts `StartScreen`, which owns its own full-bleed `SurfaceKind::Canvas` surround,
         // vertical scroll, and page margin (`GreetingInset::PageMargin`), so omit outer `Pad::Page`
         // to keep one unified surface with zero sunken double-box.
@@ -257,9 +261,15 @@ fn page_body(ui: &mut Ui, app: &mut WordApp, page: &str) {
 
 // Keep the command's focus ring and hit square, but leave its surface clear in every state.
 // SideMenu would paint a hover band across the whole target, beyond the arrow's outline.
-const BACK: CustomVariant = CustomVariant::new::<IconButtonStyleKey>("wordcraft.file-back", |tokens: &Tokens| {
+const BACK_BRAND: CustomVariant = CustomVariant::new::<IconButtonStyleKey>("wordcraft.file-back", |tokens: &Tokens| {
     let clear = Rgba::TRANSPARENT;
     let ink = tokens.color.text.on_strong;
+    VariantLook::new(States::new(clear, clear, clear, clear), States::new(ink, ink, ink, ink.with_alpha(110))).radius(RadiusStep::Full)
+});
+
+const BACK_PANEL: CustomVariant = CustomVariant::new::<IconButtonStyleKey>("wordcraft.file-back-panel", |tokens: &Tokens| {
+    let clear = Rgba::TRANSPARENT;
+    let ink = tokens.color.text.normal;
     VariantLook::new(States::new(clear, clear, clear, clear), States::new(ink, ink, ink, ink.with_alpha(110))).radius(RadiusStep::Full)
 });
 
@@ -279,7 +289,7 @@ impl Glyph for BackArrow {
     }
 }
 
-fn back_button(ui: &mut Ui) {
+fn back_button(ui: &mut Ui, dark_rail: bool) {
     // Centre the hit square on the same leading column as Home. Its sides stay inert (#3041).
     let env = Env::of(ui);
     let pad = &env.tokens.space.pad;
@@ -292,10 +302,12 @@ fn back_button(ui: &mut Ui) {
     row.max.x = available.right();
     let (column, _) = Flow::new(row, env.direction.is_rtl()).take_start(width);
     let hit = egui::Rect::from_center_size(column.center(), egui::Vec2::splat(side));
-    let back = IconButton::command(IconSpec::glyph(&BackArrow), BackstagePageCommand::Back).variant(Variant::Custom(BACK)).show_at(ui, hit);
+    let variant = if dark_rail { BACK_PANEL } else { BACK_BRAND };
+    let back = IconButton::command(IconSpec::glyph(&BackArrow), BackstagePageCommand::Back).variant(Variant::Custom(variant)).show_at(ui, hit);
     if back.enabled() && back.hovered() {
         // The side menu's 10% hover and 18% press layers, confined to the inside of the ring.
-        let ink = env.tokens.color.text.on_strong.with_alpha(if back.held { 46 } else { 26 });
+        let base_ink = if dark_rail { env.tokens.color.text.normal } else { env.tokens.color.text.on_strong };
+        let ink = base_ink.with_alpha(if back.held { 46 } else { 26 });
         ui.painter().circle_filled(hit.center(), icon * 0.72, rgba_color(ink));
     }
 }
@@ -303,13 +315,16 @@ fn back_button(ui: &mut Ui) {
 /// The side menu: Back, one button per page (the page buttons are one inspected region, from which
 /// the keytips take their rects), then About and the community link unless the user turned the
 /// community button off, as the title bar's pill does.
-fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_discord: bool, choice: &MenuChoice) {
+fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_discord: bool, dark_rail: bool, choice: &MenuChoice) {
     // At least the side menu's width and as tall as the window, About at its foot (production's 200 pt full-height
     // rail); its rows are the side menu place's (production's 38 pt rows of 14 pt names).
+    // Dark mode anchors the rail on matte charcoal (`SurfaceKind::Panel` `#181818`), matching
+    // Spotify & Word Black Backstage chrome; light mode keeps the solid brand rail.
+    let rail_surface = if dark_rail { SurfaceKind::Panel } else { SurfaceKind::Brand };
     let _ = Stack::new()
         .sizing(Sizing::FillHeight)
         .least_width(LeastWidth::SideMenu)
-        .surface(SurfaceKind::Brand)
+        .surface(rail_surface)
         .label(label("File"))
         // v0.19.1's row pitch (~42 pt against the 38 pt rows): the theme's tight gap between the page rows.
         .gap(Gap::Tight)
@@ -317,7 +332,7 @@ fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_dis
         .header(move |ui, _| {
             ui.add_space(band);
             if has_document {
-                back_button(ui);
+                back_button(ui, dark_rail);
             } else {
                 let top_inset = Env::of(ui).tokens.space.pad.roomy;
                 ui.add_space(top_inset);
